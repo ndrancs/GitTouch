@@ -1,0 +1,10 @@
+<resources>
+    <!-- Окно до первого кадра Compose: тёмный фон в стиле GitHub, без белой вспышки. -->
+    <style name="Theme.AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/gh_bg</item>
+        <item name="android:colorBackground">@color/gh_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBackground">@color/gh_bg</item>
+    </style>
+</resources>

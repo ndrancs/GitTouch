@@ -1,0 +1,152 @@
+package git.touch.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import git.touch.R
+import git.touch.data.Api
+import git.touch.data.Session
+import git.touch.data.errMsg
+import git.touch.ui.Routes
+import git.touch.util.openUrl
+import kotlinx.coroutines.launch
+
+private const val NEW_TOKEN_URL =
+    "https://github.com/settings/tokens/new?scopes=repo,user,gist,notifications,workflow,delete_repo,read:org&description=GitTouch"
+
+@Composable
+fun LoginScreen(nav: NavController) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    var token by remember { mutableStateOf("") }
+    var visible by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    fun doLogin() {
+        val t = token.trim()
+        if (t.isEmpty() || busy) return
+        busy = true
+        error = null
+        scope.launch {
+            try {
+                val user = Api.validate(t)
+                Session.login(t, user)
+                nav.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } }
+            } catch (e: Exception) {
+                error = if (e is git.touch.data.ApiException && e.code == 401) "Неверный токен" else errMsg(e)
+            }
+            busy = false
+        }
+    }
+
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Image(
+                painterResource(R.drawable.ic_logo),
+                contentDescription = "GitTouch",
+                modifier = Modifier.size(104.dp).clip(RoundedCornerShape(26.dp)),
+            )
+            Spacer(Modifier.height(20.dp))
+            Text("GitTouch", style = MaterialTheme.typography.headlineLarge)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Полноценный GitHub-клиент без ограничений",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(32.dp))
+            OutlinedTextField(
+                value = token,
+                onValueChange = { token = it },
+                label = { Text("Personal Access Token") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                trailingIcon = {
+                    IconButton(onClick = { visible = !visible }) {
+                        Icon(if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility, null)
+                    }
+                },
+                isError = error != null,
+                supportingText = { if (error != null) Text(error ?: "") },
+            )
+            Spacer(Modifier.height(16.dp))
+            Button(
+                onClick = { doLogin() },
+                enabled = token.isNotBlank() && !busy,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) {
+                AnimatedVisibility(busy) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                }
+                if (!busy) Text("Войти")
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = { ctx.openUrl(NEW_TOKEN_URL) },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text("Создать токен на GitHub") }
+            Spacer(Modifier.height(20.dp))
+            Text(
+                "Токен хранится на устройстве в зашифрованном виде (Android Keystore). " +
+                    "Для полного доступа выберите scopes: repo, user, gist, notifications, workflow, delete_repo.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
