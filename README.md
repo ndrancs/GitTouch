@@ -102,6 +102,8 @@ The token can be revoked at any time in your GitHub settings.
 
 ## Build from source
 
+GitHub Actions builds a debug APK for each push and pull request. Download the `GitTouch-debug-apk` artifact from the completed **Build APK** workflow run.
+
 ```bash
 git clone https://github.com/CanavarIT/GitTouch.git
 cd GitTouch

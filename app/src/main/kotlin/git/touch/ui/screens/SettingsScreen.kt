@@ -35,9 +35,9 @@ import git.touch.ui.common.SectionLabel
 @Composable
 fun SettingsScreen(nav: NavController, onMenu: () -> Unit) {
     val me = Session.me
-    Scaffold(topBar = { MenuBar("Настройки", onMenu) }) { pad ->
+    Scaffold(topBar = { MenuBar("Settings", onMenu) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState())) {
-            SectionLabel("Аккаунт")
+            SectionLabel("Account")
             Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Avatar(me?.avatar_url, 48.dp)
                 Column(Modifier.padding(start = 12.dp)) {
@@ -51,9 +51,9 @@ fun SettingsScreen(nav: NavController, onMenu: () -> Unit) {
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-            SectionLabel("Тема")
+            SectionLabel("Theme")
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(ThemeMode.DARK to "Тёмная", ThemeMode.LIGHT to "Светлая", ThemeMode.SYSTEM to "Как в системе").forEach { (m, label) ->
+                listOf(ThemeMode.DARK to "Dark", ThemeMode.LIGHT to "Light", ThemeMode.SYSTEM to "System").forEach { (m, label) ->
                     FilterChip(selected = Session.themeMode == m, onClick = { Session.setTheme(m) }, label = { Text(label) })
                 }
             }
@@ -63,8 +63,8 @@ fun SettingsScreen(nav: NavController, onMenu: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text("Material You", style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        if (dynamicAvailable) "Акцентные цвета из обоев (поверхности остаются как у GitHub Dark)"
-                        else "Нужен Android 12 или новее",
+                        if (dynamicAvailable) "Accent colors from wallpaper (surfaces retain the GitHub Dark look)"
+                        else "Requires Android 12 or later",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -77,18 +77,18 @@ fun SettingsScreen(nav: NavController, onMenu: () -> Unit) {
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-            SectionLabel("Загрузки")
+            SectionLabel("Downloads")
             Text(
-                "ZIP-архивы, релизы и файлы сохраняются в «Загрузки/GitTouch». Скачивание идёт в фоне, прогресс виден в уведомлении.",
+                "ZIP archives, releases, and files are saved to Downloads/GitTouch. Downloads run in the background, with progress shown in a notification.",
                 modifier = Modifier.padding(horizontal = 16.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
-            SectionLabel("О приложении")
+            SectionLabel("About")
             Text(
-                "GitTouch 1.0 — полноценный GitHub-клиент: код, редактор, issues, PR, релизы, Actions, gists.",
+                "GitTouch 1.0 — a full-featured GitHub client: code, editor, issues, pull requests, releases, Actions, and gists.",
                 modifier = Modifier.padding(horizontal = 16.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -97,7 +97,7 @@ fun SettingsScreen(nav: NavController, onMenu: () -> Unit) {
             OutlinedButton(
                 onClick = { Session.logout() },
                 modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
-            ) { Text("Выйти из аккаунта") }
+            ) { Text("Log out") }
             Spacer(Modifier.height(24.dp))
         }
     }

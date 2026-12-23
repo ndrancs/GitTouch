@@ -55,7 +55,7 @@ fun PatchText(patch: String, modifier: Modifier = Modifier) {
                 withStyle(style) { append(l.ifEmpty { " " }) }
                 append("\n")
             }
-            if (lines.size > MAX_PATCH_LINES) append("… показаны первые $MAX_PATCH_LINES строк")
+            if (lines.size > MAX_PATCH_LINES) append("… showing the first $MAX_PATCH_LINES lines")
         }
     }
     Text(
@@ -100,7 +100,7 @@ fun DiffFileCard(file: PrFile, startExpanded: Boolean = false) {
                 val patch = file.patch
                 if (patch.isNullOrEmpty()) {
                     Text(
-                        "Нет текстового диффа (бинарный или слишком большой файл)",
+                        "No text diff (binary or file too large)",
                         modifier = Modifier.padding(12.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

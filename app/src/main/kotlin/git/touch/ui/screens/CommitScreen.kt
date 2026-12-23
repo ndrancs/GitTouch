@@ -61,16 +61,16 @@ fun CommitScreen(nav: NavController, owner: String, name: String, sha: String) {
     Scaffold(
         topBar = {
             BackBar(
-                title = "Коммит ${sha.take(7)}",
+                title = "Commit ${sha.take(7)}",
                 subtitle = "$owner/$name",
                 onBack = { nav.popBackStack() },
                 actions = {
-                    IconButton(onClick = { ctx.copyText("sha", sha) }) { Icon(Icons.Default.ContentCopy, "Копировать SHA") }
+                    IconButton(onClick = { ctx.copyText("sha", sha) }) { Icon(Icons.Default.ContentCopy, "Copy SHA") }
                     IconButton(onClick = {
                         Downloader.download(Api.zipballUrl(owner, name, sha), "$name-${sha.take(7)}.zip")
-                    }) { Icon(Icons.Default.Download, "Скачать ZIP на этом коммите") }
+                    }) { Icon(Icons.Default.Download, "Download ZIP for this commit") }
                     IconButton(onClick = { ctx.openUrl("https://github.com/$owner/$name/commit/$sha") }) {
-                        Icon(Icons.AutoMirrored.Filled.OpenInNew, "В браузере")
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, "Open in browser")
                     }
                 },
             )
@@ -101,7 +101,7 @@ fun CommitScreen(nav: NavController, owner: String, name: String, sha: String) {
                         if (st != null) {
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Text("${c.files.size} файл(ов)", style = MaterialTheme.typography.labelMedium)
+                                Text("${c.files.size} files", style = MaterialTheme.typography.labelMedium)
                                 Text("+${st.additions}", style = MaterialTheme.typography.labelMedium, color = Gh.green)
                                 Text("−${st.deletions}", style = MaterialTheme.typography.labelMedium, color = Gh.red)
                             }

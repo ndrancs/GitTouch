@@ -85,23 +85,23 @@ fun GistsScreen(nav: NavController, onMenu: () -> Unit) {
     Scaffold(
         topBar = { MenuBar("Gists", onMenu) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { nav.navigate(Routes.NEW_GIST) }) { Icon(Icons.Default.Add, "Новый gist") }
+            FloatingActionButton(onClick = { nav.navigate(Routes.NEW_GIST) }) { Icon(Icons.Default.Add, "New gist") }
         },
     ) { pad ->
         PagedList(
             loader = loader,
             modifier = Modifier.padding(pad).fillMaxSize(),
-            emptyText = "Gists пока нет",
+            emptyText = "No gists yet",
             emptyIcon = Icons.Default.Code,
             key = { it.id },
         ) { g ->
-            val first = g.files.values.firstOrNull()?.filename ?: "(пусто)"
+            val first = g.files.values.firstOrNull()?.filename ?: "(empty)"
             ListItem(
                 headlineContent = { Text(first, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 supportingContent = {
                     Text(
-                        (g.description?.takeIf { it.isNotBlank() } ?: "Без описания") +
-                            " · ${g.files.size} файл(ов) · ${timeAgo(g.updated_at)}",
+                        (g.description?.takeIf { it.isNotBlank() } ?: "No description") +
+                            " · ${g.files.size} files · ${timeAgo(g.updated_at)}",
                         maxLines = 2,
                     )
                 },
@@ -128,8 +128,8 @@ fun GistScreen(nav: NavController, id: String) {
         topBar = {
             BackBar("Gist", onBack = { nav.popBackStack() }, actions = {
                 if (g != null) {
-                    IconButton(onClick = { ctx.openUrl(g.html_url) }) { Icon(Icons.AutoMirrored.Filled.OpenInNew, "В браузере") }
-                    IconButton(onClick = { confirm = true }) { Icon(Icons.Default.Delete, "Удалить") }
+                    IconButton(onClick = { ctx.openUrl(g.html_url) }) { Icon(Icons.AutoMirrored.Filled.OpenInNew, "Open in browser") }
+                    IconButton(onClick = { confirm = true }) { Icon(Icons.Default.Delete, "Delete") }
                 }
             })
         },
@@ -148,12 +148,12 @@ fun GistScreen(nav: NavController, id: String) {
                             Row(Modifier.padding(start = 16.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(f.filename, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                                 IconButton(onClick = { ctx.copyText(f.filename, f.content ?: "") }) {
-                                    Icon(Icons.Default.ContentCopy, "Копировать")
+                                    Icon(Icons.Default.ContentCopy, "Copy")
                                 }
                             }
                             SelectionContainer {
                                 Text(
-                                    f.content ?: "(содержимое слишком большое — откройте в браузере)",
+                                    f.content ?: "(content is too large — open in browser)",
                                     modifier = Modifier.horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 12.sp,
@@ -171,9 +171,9 @@ fun GistScreen(nav: NavController, id: String) {
 
     if (confirm) {
         ConfirmDialog(
-            title = "Удалить gist?",
-            text = "Это действие необратимо.",
-            confirmLabel = "Удалить",
+            title = "Delete gist?",
+            text = "This action cannot be undone.",
+            confirmLabel = "Delete",
             destructive = true,
             onDismiss = { confirm = false },
             onConfirm = {
@@ -201,23 +201,23 @@ fun NewGistScreen(nav: NavController) {
     var isPublic by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = { BackBar("Новый gist", onBack = { nav.popBackStack() }) }) { pad ->
+    Scaffold(topBar = { BackBar("New gist", onBack = { nav.popBackStack() }) }) { pad ->
         Column(
             Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize()
                 .verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text("Описание") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(
                 value = filename, onValueChange = { filename = it },
-                label = { Text("Имя файла (например main.kt)") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                label = { Text("File name (e.g. main.kt)") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = content, onValueChange = { content = it },
-                label = { Text("Код") }, minLines = 8, modifier = Modifier.fillMaxWidth(),
+                label = { Text("Code") }, minLines = 8, modifier = Modifier.fillMaxWidth(),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Публичный", Modifier.weight(1f))
+                Text("Public", Modifier.weight(1f))
                 Switch(checked = isPublic, onCheckedChange = { isPublic = it })
             }
             Button(
@@ -236,7 +236,7 @@ fun NewGistScreen(nav: NavController) {
                     }
                 },
             ) {
-                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Создать gist")
+                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Create gist")
             }
         }
     }

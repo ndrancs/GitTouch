@@ -92,7 +92,7 @@ fun ErrorBox(message: String, modifier: Modifier = Modifier.fillMaxSize(), onRet
         Text(message, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (onRetry != null) {
             Spacer(Modifier.height(16.dp))
-            FilledTonalButton(onClick = onRetry) { Text("Повторить") }
+            FilledTonalButton(onClick = onRetry) { Text("Retry") }
         }
     }
 }
@@ -115,7 +115,7 @@ fun EmptyBox(text: String, icon: ImageVector = Icons.Default.Inbox, modifier: Mo
 fun <T> PagedList(
     loader: PagedLoader<T>,
     modifier: Modifier = Modifier,
-    emptyText: String = "Здесь пока пусто",
+    emptyText: String = "Nothing here yet",
     emptyIcon: ImageVector = Icons.Default.Inbox,
     contentPadding: PaddingValues = PaddingValues(bottom = 88.dp),
     key: ((T) -> Any)? = null,
@@ -170,7 +170,7 @@ fun <T> PagedList(
                         Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                             when {
                                 loader.loading -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                                err != null -> TextButton(onClick = { loader.retry() }) { Text("$err · повторить") }
+                                err != null -> TextButton(onClick = { loader.retry() }) { Text("$err · retry") }
                             }
                         }
                     }
@@ -184,7 +184,7 @@ fun <T> PagedList(
 fun MenuBar(title: String, onMenu: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
         title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        navigationIcon = { IconButton(onClick = onMenu) { Icon(Icons.Default.Menu, "Меню") } },
+        navigationIcon = { IconButton(onClick = onMenu) { Icon(Icons.Default.Menu, "Menu") } },
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
     )
@@ -212,7 +212,7 @@ fun BackBar(
                 }
             }
         },
-        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад") } },
+        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
     )
@@ -239,7 +239,7 @@ fun ConfirmDialog(
                 )
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -264,15 +264,15 @@ fun CommitDialog(
                 OutlinedTextField(
                     value = msg,
                     onValueChange = { msg = it },
-                    label = { Text("Сообщение коммита") },
+                    label = { Text("Commit message") },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Новая ветка", style = MaterialTheme.typography.bodyLarge)
+                        Text("New branch", style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            if (newBranchOn) "Ветка создастся от «$branch»" else "Коммит в «$branch»",
+                            if (newBranchOn) "Branch will be created from \"$branch\"" else "Commit to \"$branch\"",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -283,7 +283,7 @@ fun CommitDialog(
                     OutlinedTextField(
                         value = nb,
                         onValueChange = { nb = it.replace(" ", "-") },
-                        label = { Text("Имя ветки") },
+                        label = { Text("Branch name") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     )
@@ -298,7 +298,7 @@ fun CommitDialog(
                 if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text("Commit")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Отмена") } },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Cancel") } },
     )
 }
 

@@ -63,17 +63,17 @@ fun SearchScreen(nav: NavController, onMenu: () -> Unit) {
     var submitted by rememberSaveable { mutableStateOf("") }
     var tab by rememberSaveable { mutableStateOf(0) }
 
-    Scaffold(topBar = { MenuBar("Поиск", onMenu) }) { pad ->
+    Scaffold(topBar = { MenuBar("Search", onMenu) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             TextField(
                 value = input,
                 onValueChange = { input = it },
-                placeholder = { Text("Репозитории, пользователи, код…") },
+                placeholder = { Text("Repositories, users, code…") },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Default.Search, null) },
                 trailingIcon = {
                     if (input.isNotEmpty()) {
-                        IconButton(onClick = { input = ""; submitted = "" }) { Icon(Icons.Default.Close, "Очистить") }
+                        IconButton(onClick = { input = ""; submitted = "" }) { Icon(Icons.Default.Close, "Clear") }
                     }
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -86,30 +86,30 @@ fun SearchScreen(nav: NavController, onMenu: () -> Unit) {
                 shape = MaterialTheme.shapes.extraLarge,
             )
             TabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
-                listOf("Репозитории", "Люди", "Код").forEachIndexed { i, t ->
+                listOf("Repositories", "Users", "Code").forEachIndexed { i, t ->
                     Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) })
                 }
             }
             if (submitted.isEmpty()) {
-                EmptyBox("Введите запрос и нажмите «Поиск»", Icons.Default.Search)
+                EmptyBox("Enter a query and tap Search", Icons.Default.Search)
             } else {
                 val q = submitted
                 when (tab) {
                     0 -> {
                         val l = holder.remember("sr:$q") { PagedLoader<Repo>(holder.scope) { p -> Api.searchRepos(q, p) } }
-                        PagedList(l, Modifier.fillMaxSize(), emptyText = "Ничего не найдено", key = { it.id }) { r ->
+                        PagedList(l, Modifier.fillMaxSize(), emptyText = "Nothing found", key = { it.id }) { r ->
                             RepoCard(r, onClick = { nav.navigate(Routes.repo(r.owner.login, r.name)) })
                         }
                     }
                     1 -> {
                         val l = holder.remember("su:$q") { PagedLoader<User>(holder.scope) { p -> Api.searchUsers(q, p) } }
-                        PagedList(l, Modifier.fillMaxSize(), emptyText = "Никого не найдено", key = { it.id }) { u ->
+                        PagedList(l, Modifier.fillMaxSize(), emptyText = "No users found", key = { it.id }) { u ->
                             UserRow(u) { nav.navigate(Routes.user(u.login)) }
                         }
                     }
                     else -> {
                         val l = holder.remember("sc:$q") { PagedLoader<CodeHit>(holder.scope) { p -> Api.searchCode(q, p) } }
-                        PagedList(l, Modifier.fillMaxSize(), emptyText = "Код не найден", key = { it.sha + it.path + it.repository.full_name }) { h ->
+                        PagedList(l, Modifier.fillMaxSize(), emptyText = "No code found", key = { it.sha + it.path + it.repository.full_name }) { h ->
                             ListItem(
                                 headlineContent = { Text(h.path, fontFamily = FontFamily.Monospace, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                                 supportingContent = { Text(h.repository.full_name) },

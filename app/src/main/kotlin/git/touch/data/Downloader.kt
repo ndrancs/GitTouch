@@ -41,7 +41,7 @@ object Downloader {
 
     private fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT >= 26) {
-            val ch = NotificationChannel(CHANNEL, "Загрузки", NotificationManager.IMPORTANCE_LOW)
+            val ch = NotificationChannel(CHANNEL, "Downloads", NotificationManager.IMPORTANCE_LOW)
             ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
         }
     }
@@ -72,7 +72,7 @@ object Downloader {
         val name = safeName(fileName)
         val id = ids.incrementAndGet()
         ensureChannel(ctx)
-        toast(ctx, "Скачивание: $name")
+        toast(ctx, "Downloading: $name")
         GitTouchApp.scope.launch(Dispatchers.IO) {
             val base = NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(android.R.drawable.stat_sys_download)
@@ -87,8 +87,8 @@ object Downloader {
                     rb.header("Authorization", "Bearer $token")
                 }
                 Api.client.newCall(rb.build()).execute().use { resp ->
-                    if (!resp.isSuccessful) throw ApiException(resp.code, "Ошибка загрузки: HTTP ${resp.code}")
-                    val body = resp.body ?: throw ApiException(resp.code, "Пустой ответ")
+                    if (!resp.isSuccessful) throw ApiException(resp.code, "Download failed: HTTP ${resp.code}")
+                    val body = resp.body ?: throw ApiException(resp.code, "Empty response")
                     val total = body.contentLength()
                     val (out, finish) = openOutput(ctx, name)
                     var done = 0L
@@ -120,11 +120,11 @@ object Downloader {
                     NotificationCompat.Builder(ctx, CHANNEL)
                         .setSmallIcon(android.R.drawable.stat_sys_download_done)
                         .setContentTitle(name)
-                        .setContentText("Скачано в Загрузки/GitTouch")
+                        .setContentText("Saved to Downloads/GitTouch")
                         .setContentIntent(pi)
                         .setAutoCancel(true)
                 )
-                toast(ctx, "Скачано: $name")
+                toast(ctx, "Downloaded: $name")
             } catch (e: Exception) {
                 notify(
                     ctx, id,
@@ -134,7 +134,7 @@ object Downloader {
                         .setContentText(errMsg(e))
                         .setAutoCancel(true)
                 )
-                toast(ctx, "Ошибка: ${errMsg(e)}")
+                toast(ctx, "Error: ${errMsg(e)}")
             }
         }
     }
@@ -149,9 +149,9 @@ object Downloader {
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
             val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                ?: throw ApiException(0, "Не удалось создать файл в Загрузках")
+                ?: throw ApiException(0, "Could not create file in Downloads")
             val stream = ctx.contentResolver.openOutputStream(uri)
-                ?: throw ApiException(0, "Не удалось открыть файл для записи")
+                ?: throw ApiException(0, "Could not open file for writing")
             val finish: () -> Unit = {
                 val v = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
                 ctx.contentResolver.update(uri, v, null, null)

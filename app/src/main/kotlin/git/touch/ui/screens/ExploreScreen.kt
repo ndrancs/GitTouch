@@ -46,8 +46,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val SORT_OPTIONS = listOf("stars" to "Звёзды", "forks" to "Форки", "updated" to "Недавно обновлённые")
-private val PERIODS = listOf(0 to "За всё время", 7 to "Неделя", 30 to "Месяц", 365 to "Год")
+private val SORT_OPTIONS = listOf("stars" to "Stars", "forks" to "Forks", "updated" to "Recently updated")
+private val PERIODS = listOf(0 to "All time", 7 to "Week", 30 to "Month", 365 to "Year")
 private val LANGUAGES = listOf(
     "", "Kotlin", "Java", "Python", "JavaScript", "TypeScript", "Go", "Rust",
     "C++", "C#", "Swift", "PHP", "Dart", "Ruby", "Shell", "HTML",
@@ -80,11 +80,11 @@ fun ExploreScreen(nav: NavController, onMenu: () -> Unit) {
         PagedLoader<Repo>(holder.scope) { p -> Api.searchRepos(q, p, sort) }
     }
 
-    Scaffold(topBar = { MenuBar("Обзор", onMenu) }) { pad ->
+    Scaffold(topBar = { MenuBar("Explore", onMenu) }) { pad ->
         PagedList(
             loader = loader,
             modifier = Modifier.padding(pad).fillMaxSize(),
-            emptyText = "Ничего не найдено — попробуйте изменить фильтры",
+            emptyText = "Nothing found — try changing the filters",
             emptyIcon = Icons.Default.Search,
             key = { it.id },
             header = {
@@ -93,12 +93,12 @@ fun ExploreScreen(nav: NavController, onMenu: () -> Unit) {
                         TextField(
                             value = input,
                             onValueChange = { input = it },
-                            placeholder = { Text("Название, тема или слово…") },
+                            placeholder = { Text("Name, topic, or keyword…") },
                             singleLine = true,
                             leadingIcon = { Icon(Icons.Default.Search, null) },
                             trailingIcon = {
                                 if (input.isNotEmpty()) {
-                                    IconButton(onClick = { input = ""; text = "" }) { Icon(Icons.Default.Close, "Очистить") }
+                                    IconButton(onClick = { input = ""; text = "" }) { Icon(Icons.Default.Close, "Clear") }
                                 }
                             },
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -123,7 +123,7 @@ fun ExploreScreen(nav: NavController, onMenu: () -> Unit) {
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             PERIODS.forEach { (d, label) ->
-                                FilterChip(selected = days == d, onClick = { days = d }, label = { Text("Созданы: $label".takeIf { d != 0 } ?: label) })
+                                FilterChip(selected = days == d, onClick = { days = d }, label = { Text("Created: $label".takeIf { d != 0 } ?: label) })
                             }
                         }
                         Row(
@@ -131,7 +131,7 @@ fun ExploreScreen(nav: NavController, onMenu: () -> Unit) {
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             LANGUAGES.forEach { l ->
-                                FilterChip(selected = lang == l, onClick = { lang = l }, label = { Text(l.ifEmpty { "Все языки" }) })
+                                FilterChip(selected = lang == l, onClick = { lang = l }, label = { Text(l.ifEmpty { "All languages" }) })
                             }
                         }
                     }

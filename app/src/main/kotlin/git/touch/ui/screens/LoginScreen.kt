@@ -75,7 +75,7 @@ fun LoginScreen(nav: NavController) {
                 Session.login(t, user)
                 nav.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } }
             } catch (e: Exception) {
-                error = if (e is git.touch.data.ApiException && e.code == 401) "Неверный токен" else errMsg(e)
+                error = if (e is git.touch.data.ApiException && e.code == 401) "Invalid token" else errMsg(e)
             }
             busy = false
         }
@@ -101,7 +101,7 @@ fun LoginScreen(nav: NavController) {
             Text("GitTouch", style = MaterialTheme.typography.headlineLarge)
             Spacer(Modifier.height(4.dp))
             Text(
-                "Полноценный GitHub-клиент без ограничений",
+                "A full-featured GitHub client with no limits",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -132,17 +132,17 @@ fun LoginScreen(nav: NavController) {
                 AnimatedVisibility(busy) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 }
-                if (!busy) Text("Войти")
+                if (!busy) Text("Sign in")
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(
                 onClick = { ctx.openUrl(NEW_TOKEN_URL) },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) { Text("Создать токен на GitHub") }
+            ) { Text("Create a token on GitHub") }
             Spacer(Modifier.height(20.dp))
             Text(
-                "Токен хранится на устройстве в зашифрованном виде (Android Keystore). " +
-                    "Для полного доступа выберите scopes: repo, user, gist, notifications, workflow, delete_repo.",
+                "Your token is stored encrypted on this device (Android Keystore). " +
+                    "For full access, select these scopes: repo, user, gist, notifications, workflow, delete_repo.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

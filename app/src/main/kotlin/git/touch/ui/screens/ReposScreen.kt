@@ -146,10 +146,10 @@ fun RepoCard(repo: Repo, onClick: () -> Unit, showOwner: Boolean = true) {
 }
 
 private val SORTS = listOf(
-    "updated" to "По обновлению",
-    "created" to "По созданию",
-    "pushed" to "По последнему push",
-    "full_name" to "По имени",
+    "updated" to "Recently updated",
+    "created" to "Recently created",
+    "pushed" to "Recently pushed",
+    "full_name" to "Name",
 )
 
 @Composable
@@ -179,7 +179,7 @@ fun ReposScreen(nav: NavController, onMenu: () -> Unit, starred: Boolean) {
                         TextField(
                             value = query,
                             onValueChange = { query = it },
-                            placeholder = { Text("Фильтр по названию") },
+                            placeholder = { Text("Filter by name") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().focusRequester(focus),
                             colors = TextFieldDefaults.colors(
@@ -192,22 +192,22 @@ fun ReposScreen(nav: NavController, onMenu: () -> Unit, starred: Boolean) {
                     },
                     navigationIcon = {
                         IconButton(onClick = { searching = false; query = "" }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Закрыть поиск")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Close search")
                         }
                     },
                     actions = {
                         if (query.isNotEmpty()) {
-                            IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, "Очистить") }
+                            IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, "Clear") }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 )
             } else {
-                MenuBar(if (starred) "Избранное" else "Репозитории", onMenu) {
-                    IconButton(onClick = { searching = true }) { Icon(Icons.Default.Search, "Фильтр") }
+                MenuBar(if (starred) "Starred" else "Repositories", onMenu) {
+                    IconButton(onClick = { searching = true }) { Icon(Icons.Default.Search, "Filter") }
                     if (!starred) {
                         Box {
-                            IconButton(onClick = { sortMenu = true }) { Icon(Icons.Default.Sort, "Сортировка") }
+                            IconButton(onClick = { sortMenu = true }) { Icon(Icons.Default.Sort, "Sort") }
                             DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                                 SORTS.forEach { (k, label) ->
                                     DropdownMenuItem(
@@ -225,7 +225,7 @@ fun ReposScreen(nav: NavController, onMenu: () -> Unit, starred: Boolean) {
         floatingActionButton = {
             if (!starred) {
                 FloatingActionButton(onClick = { nav.navigate(Routes.NEW_REPO) }) {
-                    Icon(Icons.Default.Add, "Новый репозиторий")
+                    Icon(Icons.Default.Add, "New repository")
                 }
             }
         },
@@ -233,7 +233,7 @@ fun ReposScreen(nav: NavController, onMenu: () -> Unit, starred: Boolean) {
         PagedList(
             loader = loader,
             modifier = Modifier.padding(pad).fillMaxSize(),
-            emptyText = if (starred) "Вы пока ничего не отметили звёздочкой" else "Репозиториев нет",
+            emptyText = if (starred) "You haven't starred any repositories yet" else "No repositories",
             key = { it.id },
             filter = if (query.isBlank()) null else repoFilter,
         ) { repo ->
@@ -252,7 +252,7 @@ fun NewRepoScreen(nav: NavController) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    Scaffold(topBar = { BackBar("Новый репозиторий", onBack = { nav.popBackStack() }) }) { pad ->
+    Scaffold(topBar = { BackBar("New repository", onBack = { nav.popBackStack() }) }) { pad ->
         Column(
             Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -260,21 +260,21 @@ fun NewRepoScreen(nav: NavController) {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.replace(" ", "-") },
-                label = { Text("Название") },
+                label = { Text("Name") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = desc,
                 onValueChange = { desc = it },
-                label = { Text("Описание (необязательно)") },
+                label = { Text("Description (optional)") },
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Приватный", style = MaterialTheme.typography.bodyLarge)
+                    Text("Private", style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        if (isPrivate) "Видите и вносите изменения только вы и приглашённые" else "Виден всем",
+                        if (isPrivate) "Only you and invited collaborators can view and edit" else "Visible to everyone",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -283,9 +283,9 @@ fun NewRepoScreen(nav: NavController) {
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Добавить README", style = MaterialTheme.typography.bodyLarge)
+                    Text("Add a README", style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        "Сразу создаст первый коммит",
+                        "Creates the first commit",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -314,7 +314,7 @@ fun NewRepoScreen(nav: NavController) {
                 enabled = name.isNotBlank() && !busy,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) {
-                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Создать репозиторий")
+                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Create repository")
             }
         }
     }

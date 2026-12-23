@@ -28,13 +28,13 @@ class Resp(val code: Int, val bytes: ByteArray) {
 
 fun errMsg(e: Throwable): String = when (e) {
     is ApiException -> when (e.code) {
-        401 -> "Требуется авторизация"
-        404 -> "Не найдено"
-        else -> e.message ?: "Ошибка ${e.code}"
+        401 -> "Authentication required"
+        404 -> "Not found"
+        else -> e.message ?: "Error ${e.code}"
     }
     is java.net.UnknownHostException,
     is java.net.SocketTimeoutException,
-    is java.net.ConnectException -> "Нет подключения к интернету"
+    is java.net.ConnectException -> "No internet connection"
     else -> e.message ?: e.javaClass.simpleName
 }
 

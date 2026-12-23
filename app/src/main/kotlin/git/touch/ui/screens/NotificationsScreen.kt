@@ -57,7 +57,7 @@ fun NotificationsScreen(nav: NavController, onMenu: () -> Unit) {
 
     Scaffold(
         topBar = {
-            MenuBar("Уведомления", onMenu) {
+            MenuBar("Notifications", onMenu) {
                 IconButton(onClick = {
                     scope.launch {
                         try {
@@ -67,14 +67,14 @@ fun NotificationsScreen(nav: NavController, onMenu: () -> Unit) {
                             ctx.toast(errMsg(e))
                         }
                     }
-                }) { Icon(Icons.Default.DoneAll, "Прочитать все") }
+                }) { Icon(Icons.Default.DoneAll, "Mark all as read") }
             }
         },
     ) { pad ->
         PagedList(
             loader = loader,
             modifier = Modifier.padding(pad).fillMaxSize(),
-            emptyText = "Уведомлений нет",
+            emptyText = "No notifications",
             emptyIcon = Icons.Default.Notifications,
             key = { it.id },
         ) { n ->

@@ -63,7 +63,7 @@ fun EditProfileScreen(nav: NavController) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    Scaffold(topBar = { BackBar("Редактировать профиль", onBack = { nav.popBackStack() }) }) { pad ->
+    Scaffold(topBar = { BackBar("Edit profile", onBack = { nav.popBackStack() }) }) { pad ->
         Column(
             Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize()
                 .verticalScroll(rememberScrollState()).padding(16.dp),
@@ -75,7 +75,7 @@ fun EditProfileScreen(nav: NavController) {
                 Column {
                     Text("@${me?.login ?: ""}", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Фото профиля GitHub API изменить не позволяет — его меняют на github.com/settings/profile",
+                        "The GitHub API cannot change your profile picture. Update it at github.com/settings/profile.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -83,37 +83,37 @@ fun EditProfileScreen(nav: NavController) {
             }
             OutlinedTextField(
                 value = name, onValueChange = { name = it },
-                label = { Text("Имя") }, singleLine = true,
+                label = { Text("Name") }, singleLine = true,
                 leadingIcon = { Icon(Icons.Default.Person, null) },
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = bio, onValueChange = { bio = it },
-                label = { Text("О себе") }, minLines = 3, maxLines = 6,
+                label = { Text("Bio") }, minLines = 3, maxLines = 6,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = company, onValueChange = { company = it },
-                label = { Text("Компания") }, singleLine = true,
+                label = { Text("Company") }, singleLine = true,
                 leadingIcon = { Icon(Icons.Default.Business, null) },
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = location, onValueChange = { location = it },
-                label = { Text("Местоположение") }, singleLine = true,
+                label = { Text("Location") }, singleLine = true,
                 leadingIcon = { Icon(Icons.Default.LocationOn, null) },
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = blog, onValueChange = { blog = it },
-                label = { Text("Сайт") }, singleLine = true,
+                label = { Text("Website") }, singleLine = true,
                 leadingIcon = { Icon(Icons.Default.Link, null) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = email, onValueChange = { email = it },
-                label = { Text("Публичный email") }, singleLine = true,
+                label = { Text("Public email") }, singleLine = true,
                 leadingIcon = { Icon(Icons.Default.Email, null) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth(),
@@ -139,10 +139,10 @@ fun EditProfileScreen(nav: NavController) {
                     }
                 },
             ) {
-                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Сохранить")
+                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Save")
             }
             Text(
-                "Для редактирования нужен токен со scope «user».",
+                "Editing requires a token with the \"user\" scope.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

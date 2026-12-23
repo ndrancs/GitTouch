@@ -235,7 +235,7 @@ fun FileScreen(nav: NavController, owner: String, name: String, ref: String, pat
     var showDiscard by remember { mutableStateOf(false) }
 
     val data = vm.data
-    val fileName = if (isNew) "Новый файл" else path.substringAfterLast('/')
+    val fileName = if (isNew) "New file" else path.substringAfterLast('/')
     val canEdit = data?.text != null && data.size <= MAX_EDIT_BYTES
 
     fun msg(s: String) {
@@ -268,15 +268,15 @@ fun FileScreen(nav: NavController, owner: String, name: String, ref: String, pat
                             enabled = vm.dirty && (!isNew || vm.newName.isNotBlank()) && !vm.saving,
                         ) { Icon(Icons.Default.Check, "Commit") }
                         IconButton(onClick = { if (vm.dirty) showDiscard = true else exitEdit() }) {
-                            Icon(Icons.Default.Close, "Отменить правки")
+                            Icon(Icons.Default.Close, "Discard changes")
                         }
                     } else if (data != null) {
                         if (canEdit) {
-                            IconButton(onClick = { vm.editing = true }) { Icon(Icons.Default.Edit, "Редактировать") }
+                            IconButton(onClick = { vm.editing = true }) { Icon(Icons.Default.Edit, "Edit") }
                         }
                         if (data.text != null) {
                             IconButton(onClick = { ctx.copyText(fileName, data.text) }) {
-                                Icon(Icons.Default.ContentCopy, "Копировать")
+                                Icon(Icons.Default.ContentCopy, "Copy")
                             }
                         }
                         IconButton(onClick = {
@@ -285,23 +285,23 @@ fun FileScreen(nav: NavController, owner: String, name: String, ref: String, pat
                                 fileName,
                                 Api.ACCEPT_RAW,
                             )
-                        }) { Icon(Icons.Default.Download, "Скачать") }
+                        }) { Icon(Icons.Default.Download, "Download") }
                         Box {
-                            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
+                            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("Открыть на GitHub") },
+                                    text = { Text("Open on GitHub") },
                                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, null) },
                                     onClick = { menu = false; ctx.openUrl("https://github.com/$owner/$name/blob/$ref/$path") },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Поделиться ссылкой") },
+                                    text = { Text("Share link") },
                                     leadingIcon = { Icon(Icons.Default.Share, null) },
                                     onClick = { menu = false; ctx.shareText("https://github.com/$owner/$name/blob/$ref/$path") },
                                 )
                                 HorizontalDivider()
                                 DropdownMenuItem(
-                                    text = { Text("Удалить файл", color = MaterialTheme.colorScheme.error) },
+                                    text = { Text("Delete file", color = MaterialTheme.colorScheme.error) },
                                     leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
                                     onClick = { menu = false; deleting = true; showCommit = true },
                                 )
@@ -325,7 +325,7 @@ fun FileScreen(nav: NavController, owner: String, name: String, ref: String, pat
                     }
                 }
                 data.text == null -> {
-                    EmptyBox("Бинарный файл · ${fmtSize(data.size)}", Icons.Default.InsertDriveFile)
+                    EmptyBox("Binary file · ${fmtSize(data.size)}", Icons.Default.InsertDriveFile)
                 }
                 else -> {
                     val dir = path.substringBeforeLast('/', "")
@@ -339,7 +339,7 @@ fun FileScreen(nav: NavController, owner: String, name: String, ref: String, pat
     if (showCommit) {
         val target = vm.targetPath
         CommitDialog(
-            title = if (deleting) "Удалить файл" else "Сохранить изменения",
+            title = if (deleting) "Delete file" else "Save changes",
             defaultMessage = when {
                 deleting -> "Delete ${path.substringAfterLast('/')}"
                 isNew -> "Create ${target.substringAfterLast('/')}"
@@ -354,7 +354,7 @@ fun FileScreen(nav: NavController, owner: String, name: String, ref: String, pat
                         msg(err)
                     } else {
                         showCommit = false
-                        ctx.toast(if (deleting) "Файл удалён" else "Изменения закоммичены")
+                        ctx.toast(if (deleting) "File deleted" else "Changes committed")
                         if (isNew || deleting) nav.popBackStack() else {
                             vm.editing = false
                             vm.load()
@@ -367,9 +367,9 @@ fun FileScreen(nav: NavController, owner: String, name: String, ref: String, pat
 
     if (showDiscard) {
         ConfirmDialog(
-            title = "Отбросить изменения?",
-            text = "Несохранённые правки будут потеряны.",
-            confirmLabel = "Отбросить",
+            title = "Discard changes?",
+            text = "Unsaved changes will be lost.",
+            confirmLabel = "Discard",
             destructive = true,
             onDismiss = { showDiscard = false },
             onConfirm = {
@@ -391,11 +391,11 @@ private fun Viewer(vm: FileVM, text: String, ext: String, rawBase: String) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (isMd) {
-                FilterChip(selected = vm.preview, onClick = { vm.preview = true }, label = { Text("Просмотр") })
-                FilterChip(selected = !vm.preview, onClick = { vm.preview = false }, label = { Text("Код") })
+                FilterChip(selected = vm.preview, onClick = { vm.preview = true }, label = { Text("Preview") })
+                FilterChip(selected = !vm.preview, onClick = { vm.preview = false }, label = { Text("Code") })
             }
             Text(
-                "$lineCount строк · ${fmtSize(text.length.toLong())}",
+                "$lineCount lines · ${fmtSize(text.length.toLong())}",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -453,7 +453,7 @@ private fun Editor(vm: FileVM) {
                 OutlinedTextField(
                     value = vm.newName,
                     onValueChange = { vm.newName = it },
-                    label = { Text("Имя файла (можно с папками)") },
+                    label = { Text("File name (folders allowed)") },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )

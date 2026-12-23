@@ -195,11 +195,11 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                             if (i >= 0 && c.moveToFirst()) display = c.getString(i) ?: "file"
                         }
                         val bytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                            ?: throw IllegalStateException("Не удалось прочитать файл")
+                            ?: throw IllegalStateException("Failed to read file")
                         PendingUpload(display, bytes)
                     }
                     if (pu.bytes.size > 25 * 1024 * 1024) {
-                        msg("Файл больше 25 МБ — GitHub API не примет его через contents")
+                        msg("Files larger than 25 MB cannot be uploaded through the GitHub contents API")
                     } else {
                         pending = pu
                     }
@@ -220,35 +220,35 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                     onBack = { nav.popBackStack() },
                     actions = {
                         IconButton(onClick = { ctx.shareText("https://github.com/$owner/$name") }) {
-                            Icon(Icons.Default.Share, "Поделиться")
+                            Icon(Icons.Default.Share, "Share")
                         }
                         Box {
-                            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
+                            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("Открыть в браузере") },
+                                    text = { Text("Open in browser") },
                                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, null) },
                                     onClick = { menu = false; ctx.openUrl("https://github.com/$owner/$name") },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Скопировать URL для clone") },
+                                    text = { Text("Copy clone URL") },
                                     onClick = { menu = false; ctx.copyText("clone", "https://github.com/$owner/$name.git") },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Скачать .tar.gz") },
+                                    text = { Text("Download .tar.gz") },
                                     onClick = {
                                         menu = false
                                         Downloader.download(Api.tarballUrl(owner, name, vm.effectiveRef), "$name-${vm.effectiveRef}.tar.gz")
                                     },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Обновить") },
+                                    text = { Text("Refresh") },
                                     onClick = { menu = false; vm.refreshAll() },
                                 )
                                 if (isAdmin) {
                                     HorizontalDivider()
                                     DropdownMenuItem(
-                                        text = { Text("Удалить репозиторий", color = MaterialTheme.colorScheme.error) },
+                                        text = { Text("Delete repository", color = MaterialTheme.colorScheme.error) },
                                         onClick = { menu = false; confirmDelete = true },
                                     )
                                 }
@@ -284,10 +284,10 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
             ) { k ->
                 when (k) {
                     1 -> Box {
-                        FloatingActionButton(onClick = { addMenu = true }) { Icon(Icons.Default.Add, "Добавить") }
+                        FloatingActionButton(onClick = { addMenu = true }) { Icon(Icons.Default.Add, "Add") }
                         DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
                             DropdownMenuItem(
-                                text = { Text("Новый файл") },
+                                text = { Text("New file") },
                                 leadingIcon = { Icon(Icons.Default.Add, null) },
                                 onClick = {
                                     addMenu = false
@@ -295,7 +295,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Загрузить файл…") },
+                                text = { Text("Upload file…") },
                                 leadingIcon = { Icon(Icons.Default.Upload, null) },
                                 onClick = { addMenu = false; picker.launch(arrayOf("*/*")) },
                             )
@@ -330,9 +330,9 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
 
     if (confirmDelete) {
         ConfirmDialog(
-            title = "Удалить $owner/$name?",
-            text = "Это действие необратимо: репозиторий, issues и PR будут удалены.",
-            confirmLabel = "Удалить",
+            title = "Delete $owner/$name?",
+            text = "This action cannot be undone. The repository, issues, and pull requests will be deleted.",
+            confirmLabel = "Delete",
             destructive = true,
             onDismiss = { confirmDelete = false },
             onConfirm = {
@@ -353,15 +353,15 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
     if (newBranchDialog) {
         AlertDialog(
             onDismissRequest = { if (!busy) newBranchDialog = false },
-            title = { Text("Новая ветка") },
+            title = { Text("New branch") },
             text = {
                 Column {
-                    Text("Будет создана от «${vm.effectiveRef}»", style = MaterialTheme.typography.bodySmall)
+                    Text("Will be created from \"${vm.effectiveRef}\"", style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = newBranchName,
                         onValueChange = { newBranchName = it.replace(" ", "-") },
-                        label = { Text("Имя ветки") },
+                        label = { Text("Branch name") },
                         singleLine = true,
                     )
                 }
@@ -379,16 +379,16 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                                 vm.selectRef(n)
                                 newBranchDialog = false
                                 newBranchName = ""
-                                msg("Ветка «$n» создана")
+                                msg("Branch \"$n\" created")
                             } catch (e: Exception) {
                                 msg(errMsg(e))
                             }
                             busy = false
                         }
                     },
-                ) { Text("Создать") }
+                ) { Text("Create") }
             },
-            dismissButton = { TextButton(onClick = { newBranchDialog = false }) { Text("Отмена") } },
+            dismissButton = { TextButton(onClick = { newBranchDialog = false }) { Text("Cancel") } },
         )
     }
 
@@ -396,7 +396,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
     if (pu != null) {
         val target = (vm.path + "/" + pu.name).trim('/')
         CommitDialog(
-            title = "Загрузить «${pu.name}»",
+            title = "Upload \"${pu.name}\"",
             defaultMessage = "Add ${pu.name}",
             branch = vm.effectiveRef,
             busy = busy,
@@ -418,7 +418,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                             vm.selectRef(newBranch)
                         }
                         Bus.contentChanged()
-                        msg("Файл загружен")
+                        msg("File uploaded")
                     } catch (e: Exception) {
                         msg(errMsg(e))
                     }
@@ -536,7 +536,7 @@ private fun PathBar(vm: RepoVM) {
             DropdownMenu(expanded = branchMenu, onDismissRequest = { branchMenu = false }) {
                 val list = vm.branches.value
                 if (list == null) {
-                    DropdownMenuItem(text = { Text("Загрузка…") }, onClick = { }, enabled = false)
+                    DropdownMenuItem(text = { Text("Loading…") }, onClick = { }, enabled = false)
                 } else {
                     list.forEach { b ->
                         DropdownMenuItem(
@@ -552,7 +552,7 @@ private fun PathBar(vm: RepoVM) {
                 if (canPush) {
                     HorizontalDivider()
                     DropdownMenuItem(
-                        text = { Text("Новая ветка…") },
+                        text = { Text("New branch…") },
                         leadingIcon = { Icon(Icons.Default.Add, null) },
                         onClick = { branchMenu = false; vm.branchRequest = true },
                     )
@@ -599,9 +599,9 @@ private fun RepoHeader(vm: RepoVM, msg: (String) -> Unit) {
                 Text(repo.full_name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     buildString {
-                        append(if (repo.isPrivate) "Приватный" else "Публичный")
-                        if (repo.fork) append(" · форк")
-                        if (repo.archived) append(" · архив")
+                        append(if (repo.isPrivate) "Private" else "Public")
+                        if (repo.fork) append(" · fork")
+                        if (repo.archived) append(" · archived")
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -636,7 +636,7 @@ private fun RepoHeader(vm: RepoVM, msg: (String) -> Unit) {
             FilledTonalButton(onClick = { vm.toggleStar(msg) }, enabled = st != null) {
                 Icon(if (st == true) Icons.Default.Star else Icons.Default.StarBorder, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(if (st == true) "В избранном" else "В избранное")
+                Text(if (st == true) "Starred" else "Star")
             }
             FilledTonalButton(
                 enabled = !forking,
@@ -645,7 +645,7 @@ private fun RepoHeader(vm: RepoVM, msg: (String) -> Unit) {
                     scope.launch {
                         try {
                             val f = Api.fork(vm.owner, vm.name)
-                            msg("Форк создан: ${f.full_name}")
+                            msg("Fork created: ${f.full_name}")
                         } catch (e: Exception) {
                             msg(errMsg(e))
                         }
@@ -667,7 +667,7 @@ private fun RepoHeader(vm: RepoVM, msg: (String) -> Unit) {
             ) {
                 Icon(Icons.Default.Download, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Скачать ZIP")
+                Text("Download ZIP")
             }
         }
     }
@@ -722,7 +722,7 @@ private fun IssueLikeRow(
 @Composable
 private fun StateFilter(current: String, onSelect: (String) -> Unit) {
     Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("open" to "Открытые", "closed" to "Закрытые", "all" to "Все").forEach { (k, label) ->
+        listOf("open" to "Open", "closed" to "Closed", "all" to "All").forEach { (k, label) ->
             FilterChip(selected = current == k, onClick = { onSelect(k) }, label = { Text(label) })
         }
     }
@@ -734,7 +734,7 @@ private fun IssuesTab(nav: NavController, vm: RepoVM) {
     PagedList(
         loader = loader,
         modifier = Modifier.fillMaxSize(),
-        emptyText = "Issues не найдены",
+        emptyText = "No issues found",
         key = { it.number },
         header = { item("filter") { StateFilter(vm.issueFilter) { vm.issueFilter = it } } },
     ) { i: Issue ->
@@ -757,7 +757,7 @@ private fun PullsTab(nav: NavController, vm: RepoVM) {
     PagedList(
         loader = loader,
         modifier = Modifier.fillMaxSize(),
-        emptyText = "Pull requests не найдены",
+        emptyText = "No pull requests found",
         key = { it.number },
         header = { item("filter") { StateFilter(vm.pullFilter) { vm.pullFilter = it } } },
     ) { p: PullRequest ->
@@ -789,7 +789,7 @@ private fun CommitsTab(nav: NavController, vm: RepoVM) {
     PagedList(
         loader = vm.commits,
         modifier = Modifier.fillMaxSize(),
-        emptyText = "Коммитов нет",
+        emptyText = "No commits",
         key = { it.sha },
     ) { c: GitCommit ->
         Row(
@@ -827,7 +827,7 @@ private fun ActionsTab(vm: RepoVM) {
     PagedList(
         loader = vm.runs,
         modifier = Modifier.fillMaxSize(),
-        emptyText = "Запусков workflow пока не было",
+        emptyText = "No workflow runs yet",
         key = { it.id },
     ) { r: Run ->
         val (icon, tint) = when {
@@ -853,7 +853,7 @@ private fun ReleasesTab(vm: RepoVM) {
     PagedList(
         loader = vm.releases,
         modifier = Modifier.fillMaxSize(),
-        emptyText = "Релизов пока нет",
+        emptyText = "No releases yet",
         key = { it.id },
     ) { rel: Release ->
         var showBody by remember { mutableStateOf(false) }
@@ -876,7 +876,7 @@ private fun ReleasesTab(vm: RepoVM) {
                     }
                     if (!rel.body.isNullOrBlank()) {
                         IconButton(onClick = { showBody = !showBody }) {
-                            Icon(if (showBody) Icons.Default.ExpandLess else Icons.Default.ExpandMore, "Описание")
+                            Icon(if (showBody) Icons.Default.ExpandLess else Icons.Default.ExpandMore, "Description")
                         }
                     }
                 }
@@ -890,7 +890,7 @@ private fun ReleasesTab(vm: RepoVM) {
                 rel.assets.forEach { a ->
                     ListItem(
                         headlineContent = { Text(a.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text("${fmtSize(a.size)} · ${a.download_count} загрузок") },
+                        supportingContent = { Text("${fmtSize(a.size)} · ${a.download_count} downloads") },
                         trailingContent = { Icon(Icons.Default.Download, null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         modifier = Modifier.clickable {
@@ -899,7 +899,7 @@ private fun ReleasesTab(vm: RepoVM) {
                     )
                 }
                 ListItem(
-                    headlineContent = { Text("Исходный код (zip)") },
+                    headlineContent = { Text("Source code (zip)") },
                     trailingContent = { Icon(Icons.Default.Download, null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable {
@@ -907,7 +907,7 @@ private fun ReleasesTab(vm: RepoVM) {
                     },
                 )
                 ListItem(
-                    headlineContent = { Text("Исходный код (tar.gz)") },
+                    headlineContent = { Text("Source code (tar.gz)") },
                     trailingContent = { Icon(Icons.Default.Download, null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable {

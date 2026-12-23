@@ -51,10 +51,10 @@ fun timeAgo(s: String?): String {
     val t = parseIso(s) ?: return ""
     val d = (System.currentTimeMillis() - t) / 1000
     return when {
-        d < 60 -> "только что"
-        d < 3600 -> "${d / 60} мин. назад"
-        d < 86400 -> "${d / 3600} ч. назад"
-        d < 86400L * 30 -> "${d / 86400} дн. назад"
+        d < 60 -> "just now"
+        d < 3600 -> "${d / 60} min ago"
+        d < 86400 -> "${d / 3600} hr ago"
+        d < 86400L * 30 -> "${d / 86400} days ago"
         else -> SimpleDateFormat("d MMM yyyy", Locale("ru")).format(Date(t))
     }
 }
@@ -72,9 +72,9 @@ fun fmtCount(n: Int): String = when {
 }
 
 fun fmtSize(bytes: Long): String = when {
-    bytes >= 1024L * 1024 -> String.format(Locale.US, "%.1f МБ", bytes / 1048576.0)
-    bytes >= 1024 -> String.format(Locale.US, "%.1f КБ", bytes / 1024.0)
-    else -> "$bytes Б"
+    bytes >= 1024L * 1024 -> String.format(Locale.US, "%.1f MB", bytes / 1048576.0)
+    bytes >= 1024 -> String.format(Locale.US, "%.1f KB", bytes / 1024.0)
+    else -> "$bytes B"
 }
 
 // ---- Цвета ----
@@ -124,14 +124,14 @@ fun Context.toast(msg: String) {
 fun Context.copyText(label: String, text: String) {
     val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     cm.setPrimaryClip(ClipData.newPlainText(label, text))
-    toast("Скопировано")
+    toast("Copied")
 }
 
 fun Context.openUrl(url: String) {
     try {
         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: Exception) {
-        toast("Не удалось открыть ссылку")
+        toast("Could not open link")
     }
 }
 

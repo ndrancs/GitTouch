@@ -119,13 +119,13 @@ private val TOP_LEVEL = setOf(
 private class DrawerEntry(val route: String, val label: String, val icon: ImageVector)
 
 private val DRAWER_ITEMS = listOf(
-    DrawerEntry(Routes.HOME, "Репозитории", Icons.Default.Book),
-    DrawerEntry(Routes.STARRED, "Избранное", Icons.Default.Star),
-    DrawerEntry(Routes.EXPLORE, "Обзор", Icons.Default.Explore),
-    DrawerEntry(Routes.SEARCH, "Поиск", Icons.Default.Search),
-    DrawerEntry(Routes.NOTIFS, "Уведомления", Icons.Default.Notifications),
+    DrawerEntry(Routes.HOME, "Repositories", Icons.Default.Book),
+    DrawerEntry(Routes.STARRED, "Starred", Icons.Default.Star),
+    DrawerEntry(Routes.EXPLORE, "Explore", Icons.Default.Explore),
+    DrawerEntry(Routes.SEARCH, "Search", Icons.Default.Search),
+    DrawerEntry(Routes.NOTIFS, "Notifications", Icons.Default.Notifications),
     DrawerEntry(Routes.GISTS, "Gists", Icons.Default.Code),
-    DrawerEntry(Routes.PROFILE, "Профиль", Icons.Default.Person),
+    DrawerEntry(Routes.PROFILE, "Profile", Icons.Default.Person),
 )
 
 private fun NavController.goTop(route: String) {
@@ -308,14 +308,14 @@ private fun AppDrawer(current: String?, onSelect: (String) -> Unit, onLogout: ()
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             Spacer(Modifier.height(8.dp))
             NavigationDrawerItem(
-                label = { Text("Настройки") },
+                label = { Text("Settings") },
                 icon = { Icon(Icons.Default.Settings, null) },
                 selected = current == Routes.SETTINGS,
                 onClick = { onSelect(Routes.SETTINGS) },
                 modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
             )
             NavigationDrawerItem(
-                label = { Text("Выйти") },
+                label = { Text("Log out") },
                 icon = { Icon(Icons.AutoMirrored.Filled.Logout, null) },
                 selected = false,
                 onClick = onLogout,

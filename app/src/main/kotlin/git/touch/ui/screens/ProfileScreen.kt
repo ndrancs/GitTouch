@@ -102,16 +102,16 @@ fun ProfileScreen(nav: NavController, login: String?, onMenu: (() -> Unit)?) {
 
     Scaffold(
         topBar = {
-            val title = target?.let { "@$it" } ?: "Профиль"
+            val title = target?.let { "@$it" } ?: "Profile"
             val actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
                 if (isMe) {
                     IconButton(onClick = { nav.navigate(Routes.EDIT_PROFILE) }) {
-                        Icon(Icons.Default.Edit, "Редактировать профиль")
+                        Icon(Icons.Default.Edit, "Edit profile")
                     }
                 }
                 if (target != null) {
                     IconButton(onClick = { ctx.openUrl("https://github.com/$target") }) {
-                        Icon(Icons.AutoMirrored.Filled.OpenInNew, "В браузере")
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, "Open in browser")
                     }
                 }
             }
@@ -174,9 +174,9 @@ fun ProfileScreen(nav: NavController, login: String?, onMenu: (() -> Unit)?) {
                     if (!user.blog.isNullOrBlank()) InfoLine(Icons.Default.Link, user.blog)
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${fmtCount(user.followers)} подписчиков", style = MaterialTheme.typography.labelLarge)
-                        Text("${fmtCount(user.following)} подписок", style = MaterialTheme.typography.labelLarge)
-                        Text("${fmtCount(user.public_repos)} репо", style = MaterialTheme.typography.labelLarge)
+                        Text("${fmtCount(user.followers)} followers", style = MaterialTheme.typography.labelLarge)
+                        Text("${fmtCount(user.following)} following", style = MaterialTheme.typography.labelLarge)
+                        Text("${fmtCount(user.public_repos)} repositories", style = MaterialTheme.typography.labelLarge)
                     }
                     val f = following
                     if (!isMe && f != null) {
@@ -193,19 +193,19 @@ fun ProfileScreen(nav: NavController, login: String?, onMenu: (() -> Unit)?) {
                             }
                             Unit
                         }
-                        if (f) OutlinedButton(onClick = onClick) { Text("Отписаться") }
-                        else FilledTonalButton(onClick = onClick) { Text("Подписаться") }
+                        if (f) OutlinedButton(onClick = onClick) { Text("Unfollow") }
+                        else FilledTonalButton(onClick = onClick) { Text("Follow") }
                     }
                 }
                 TabRow(selectedTabIndex = pager.currentPage, containerColor = MaterialTheme.colorScheme.background) {
-                    Tab(selected = pager.currentPage == 0, onClick = { scope.launch { pager.animateScrollToPage(0) } }, text = { Text("Репозитории") })
-                    Tab(selected = pager.currentPage == 1, onClick = { scope.launch { pager.animateScrollToPage(1) } }, text = { Text("Избранное") })
+                    Tab(selected = pager.currentPage == 0, onClick = { scope.launch { pager.animateScrollToPage(0) } }, text = { Text("Repositories") })
+                    Tab(selected = pager.currentPage == 1, onClick = { scope.launch { pager.animateScrollToPage(1) } }, text = { Text("Starred") })
                 }
                 HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
                     PagedList(
                         loader = if (page == 0) repos else starred,
                         modifier = Modifier.fillMaxSize(),
-                        emptyText = if (page == 0) "Репозиториев нет" else "Нет избранных репозиториев",
+                        emptyText = if (page == 0) "No repositories" else "No starred repositories",
                         key = { it.id },
                     ) { r ->
                         RepoCard(r, onClick = { nav.navigate(Routes.repo(r.owner.login, r.name)) }, showOwner = page == 1 || r.owner.login != target)

@@ -195,8 +195,8 @@ fun IssueScreen(nav: NavController, owner: String, name: String, number: Int, is
                 subtitle = "$owner/$name",
                 onBack = { nav.popBackStack() },
                 actions = {
-                    IconButton(onClick = { ctx.shareText(url) }) { Icon(Icons.Default.Share, "Поделиться") }
-                    IconButton(onClick = { ctx.openUrl(url) }) { Icon(Icons.AutoMirrored.Filled.OpenInNew, "В браузере") }
+                    IconButton(onClick = { ctx.shareText(url) }) { Icon(Icons.Default.Share, "Share") }
+                    IconButton(onClick = { ctx.openUrl(url) }) { Icon(Icons.AutoMirrored.Filled.OpenInNew, "Open in browser") }
                 },
             )
         },
@@ -210,14 +210,14 @@ fun IssueScreen(nav: NavController, owner: String, name: String, number: Int, is
                         OutlinedTextField(
                             value = vm.draft,
                             onValueChange = { vm.draft = it },
-                            placeholder = { Text("Комментарий…") },
+                            placeholder = { Text("Comment…") },
                             modifier = Modifier.weight(1f),
                             maxLines = 4,
                         )
                         Spacer(Modifier.width(8.dp))
                         IconButton(onClick = { vm.send(::msg) }, enabled = vm.draft.isNotBlank() && !vm.sending) {
                             if (vm.sending) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                            else Icon(Icons.AutoMirrored.Filled.Send, "Отправить", tint = MaterialTheme.colorScheme.primary)
+                            else Icon(Icons.AutoMirrored.Filled.Send, "Send", tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -234,9 +234,9 @@ fun IssueScreen(nav: NavController, owner: String, name: String, number: Int, is
                 if (vm.isPr) {
                     item("tabs") {
                         TabRow(selectedTabIndex = vm.tab, containerColor = MaterialTheme.colorScheme.background) {
-                            Tab(selected = vm.tab == 0, onClick = { vm.tab = 0 }, text = { Text("Обсуждение") })
+                            Tab(selected = vm.tab == 0, onClick = { vm.tab = 0 }, text = { Text("Conversation") })
                             Tab(selected = vm.tab == 1, onClick = { vm.tab = 1; vm.files.ensureLoaded() }, text = {
-                                Text("Файлы" + (pull?.changed_files?.let { " ($it)" } ?: ""))
+                                Text("Files" + (pull?.changed_files?.let { " ($it)" } ?: ""))
                             })
                         }
                     }
@@ -258,7 +258,7 @@ fun IssueScreen(nav: NavController, owner: String, name: String, number: Int, is
                     PagedList(
                         loader = vm.comments,
                         modifier = Modifier.fillMaxSize(),
-                        emptyText = "Комментариев пока нет",
+                        emptyText = "No comments yet",
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp),
                         key = { it.id },
                         header = header,
@@ -292,7 +292,7 @@ fun IssueScreen(nav: NavController, owner: String, name: String, number: Int, is
             confirmButton = {
                 Button(onClick = { mergeDialog = false; vm.merge(method, ::msg) }) { Text("Merge") }
             },
-            dismissButton = { TextButton(onClick = { mergeDialog = false }) { Text("Отмена") } },
+            dismissButton = { TextButton(onClick = { mergeDialog = false }) { Text("Cancel") } },
         )
     }
 }
@@ -349,7 +349,7 @@ private fun LazyListScope.issueHeader(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    "${pull.commits} коммит(ов) · +${pull.additions} −${pull.deletions} · ${pull.changed_files} файл(ов)",
+                    "${pull.commits} commits · +${pull.additions} −${pull.deletions} · ${pull.changed_files} files",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -358,7 +358,7 @@ private fun LazyListScope.issueHeader(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!merged) {
                     OutlinedButton(onClick = { vm.toggleState(msg) }, enabled = !vm.busy) {
-                        Text(if (open) "Закрыть" else "Открыть снова")
+                        Text(if (open) "Close" else "Reopen")
                     }
                 }
                 if (vm.isPr && open && !merged && pull != null && pull.mergeable != false && !pull.draft) {
@@ -371,7 +371,7 @@ private fun LazyListScope.issueHeader(
             }
             if (pull != null && pull.mergeable == false && open) {
                 Spacer(Modifier.height(6.dp))
-                Text("Есть конфликты — слияние недоступно", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                Text("Conflicts detected — merge is unavailable", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -389,7 +389,7 @@ private fun LazyListScope.issueHeader(
                 }
                 Spacer(Modifier.height(8.dp))
                 if (body.isNullOrBlank()) {
-                    Text("Описание не указано", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("No description provided", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     Markdown(body, Modifier.fillMaxWidth())
                 }
@@ -428,7 +428,7 @@ fun NewIssueScreen(nav: NavController, owner: String, name: String) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    Scaffold(topBar = { BackBar("Новый issue", subtitle = "$owner/$name", onBack = { nav.popBackStack() }) }) { pad ->
+    Scaffold(topBar = { BackBar("New issue", subtitle = "$owner/$name", onBack = { nav.popBackStack() }) }) { pad ->
         Column(
             Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize()
                 .verticalScroll(rememberScrollState()).padding(16.dp),
@@ -436,11 +436,11 @@ fun NewIssueScreen(nav: NavController, owner: String, name: String) {
         ) {
             OutlinedTextField(
                 value = title, onValueChange = { title = it },
-                label = { Text("Заголовок") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = body, onValueChange = { body = it },
-                label = { Text("Описание (Markdown)") }, minLines = 6, modifier = Modifier.fillMaxWidth(),
+                label = { Text("Description (Markdown)") }, minLines = 6, modifier = Modifier.fillMaxWidth(),
             )
             if (error != null) Text(error ?: "", color = MaterialTheme.colorScheme.error)
             Button(
@@ -463,7 +463,7 @@ fun NewIssueScreen(nav: NavController, owner: String, name: String) {
                     }
                 },
             ) {
-                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Создать issue")
+                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Create issue")
             }
         }
     }
