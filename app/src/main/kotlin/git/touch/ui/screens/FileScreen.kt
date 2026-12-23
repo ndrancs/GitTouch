@@ -56,6 +56,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,12 +64,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -489,6 +493,29 @@ private fun Editor(
         SyntaxColors.Light
     }
     val horizontalScroll = rememberScrollState()
+    val verticalScroll = rememberScrollState()
+    val editorFocusRequester = remember { FocusRequester() }
+    val coroutineScope = rememberCoroutineScope()
+    var focusEditorAfterFind by remember { mutableStateOf(false) }
+    val lineHeightPx = with(LocalDensity.current) { 19.sp.toPx() }
+    val topPaddingPx = with(LocalDensity.current) { 12.dp.toPx() }
+
+    LaunchedEffect(showFindReplace, focusEditorAfterFind) {
+        if (!showFindReplace && focusEditorAfterFind) {
+            editorFocusRequester.requestFocus()
+            focusEditorAfterFind = false
+        }
+    }
+
+    fun selectMatch(index: Int, queryLength: Int) {
+        vm.text = vm.text.copy(selection = TextRange(index, index + queryLength))
+        focusEditorAfterFind = true
+        val line = vm.text.text.substring(0, index).count { it == '\n' }
+        coroutineScope.launch {
+            verticalScroll.animateScrollTo((line * lineHeightPx + topPaddingPx).toInt())
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
@@ -519,7 +546,7 @@ private fun Editor(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(verticalScroll)
                 .then(if (Session.wordWrap) Modifier else Modifier.horizontalScroll(horizontalScroll))
         ) {
             BasicTextField(
@@ -540,7 +567,11 @@ private fun Editor(
                     TransformedText(transformed, OffsetMapping.Identity)
                 },
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 400.dp).padding(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 400.dp)
+                    .padding(12.dp)
+                    .focusRequester(editorFocusRequester),
             )
         }
         HorizontalDivider()
@@ -598,7 +629,7 @@ private fun Editor(
                                         if (it >= 0) it else current.text.indexOf(query)
                                     }
                                     if (index >= 0) {
-                                        vm.text = current.copy(selection = TextRange(index, index + query.length))
+                                        selectMatch(index, query.length)
                                         onFindReplaceMessageChange(null)
                                     } else {
                                         onFindReplaceMessageChange("No matches found")
