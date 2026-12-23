@@ -13,9 +13,18 @@ android {
     namespace = "git.touch"
     compileSdk = 36
 
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
     defaultConfig {
         applicationId = "git.touch"
-        minSdk = 23
+        minSdk = 29
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
@@ -24,6 +33,12 @@ android {
 
         buildConfigField("String", "GITHUB_OAUTH_CLIENT_ID", "\"$githubOAuthClientId\"")
     }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+     }
 
     buildFeatures {
         compose = true
