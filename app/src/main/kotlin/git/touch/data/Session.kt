@@ -116,7 +116,7 @@ object Session {
         prefs?.edit()?.putBoolean("dynamic", on)?.apply()
     }
 
-    fun setWordWrap(on: Boolean) {
+    fun updateWordWrap(on: Boolean) {
         wordWrap = on
         prefs?.edit()?.putBoolean("word_wrap", on)?.apply()
     }

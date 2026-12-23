@@ -463,7 +463,7 @@ private fun Editor(vm: FileVM) {
             Text("Word wrap", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Switch(
                 checked = Session.wordWrap,
-                onCheckedChange = { Session.setWordWrap(it) },
+                onCheckedChange = { Session.updateWordWrap(it) },
             )
         }
         if (vm.isNew) {
