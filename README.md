@@ -37,6 +37,7 @@ GitTouch aims to cover what github.com does, in a compact Material 3 interface w
 - README rendering: Markdown, tables, task lists, images
 - Code viewer with syntax highlighting and line numbers, image preview, copy and share
 - Built-in code editor: edit, create, upload and delete files
+- Syntax highlighting while editing; toggle word wrap in the editor
 - Commit to the current branch or to a new branch
 - Symbol bar above the keyboard: `Tab` `{}` `()` `[]` `;` `=` `<` `>`
 

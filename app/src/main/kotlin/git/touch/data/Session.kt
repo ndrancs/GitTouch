@@ -68,6 +68,8 @@ object Session {
         private set
     var dynamicColor by mutableStateOf(true)
         private set
+    var wordWrap by mutableStateOf(true)
+        private set
 
     fun init(ctx: Context) {
         val p = ctx.getSharedPreferences("gittouch", Context.MODE_PRIVATE)
@@ -79,6 +81,7 @@ object Session {
             ThemeMode.DARK
         }
         dynamicColor = p.getBoolean("dynamic", true)
+        wordWrap = p.getBoolean("word_wrap", true)
     }
 
     fun login(t: String, user: User) {
@@ -111,5 +114,10 @@ object Session {
     fun setDynamic(on: Boolean) {
         dynamicColor = on
         prefs?.edit()?.putBoolean("dynamic", on)?.apply()
+    }
+
+    fun setWordWrap(on: Boolean) {
+        wordWrap = on
+        prefs?.edit()?.putBoolean("word_wrap", on)?.apply()
     }
 }

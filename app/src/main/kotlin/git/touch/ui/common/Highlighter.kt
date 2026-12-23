@@ -48,4 +48,14 @@ object Highlighter {
             if (last < line.length) append(line.substring(last))
         }
     }
+
+    fun highlightDocument(text: String, c: SyntaxColors): AnnotatedString = buildAnnotatedString {
+        var start = 0
+        while (start < text.length) {
+            val end = text.indexOf('\n', start).let { if (it == -1) text.length else it }
+            append(highlight(text.substring(start, end), c))
+            if (end < text.length) append('\n')
+            start = end + 1
+        }
+    }
 }

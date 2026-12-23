@@ -51,6 +51,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -71,13 +72,17 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import git.touch.data.Api
 import git.touch.data.Downloader
+import git.touch.data.Session
 import git.touch.data.errMsg
 import git.touch.ui.common.BackBar
 import git.touch.ui.common.CenterLoading
@@ -443,7 +448,24 @@ private fun CodeView(text: String, ext: String) {
 
 @Composable
 private fun Editor(vm: FileVM) {
+    val ext = extOf(vm.data?.name ?: vm.newName)
+    val syntaxColors = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
+        SyntaxColors.Dark
+    } else {
+        SyntaxColors.Light
+    }
+    val horizontalScroll = rememberScrollState()
     Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Word wrap", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(
+                checked = Session.wordWrap,
+                onCheckedChange = { Session.setWordWrap(it) },
+            )
+        }
         if (vm.isNew) {
             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 val dir = vm.path.trim('/')
@@ -459,7 +481,13 @@ private fun Editor(vm: FileVM) {
                 )
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .then(if (Session.wordWrap) Modifier else Modifier.horizontalScroll(horizontalScroll))
+        ) {
             BasicTextField(
                 value = vm.text,
                 onValueChange = { vm.text = it },
@@ -469,6 +497,14 @@ private fun Editor(vm: FileVM) {
                     lineHeight = 19.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 ),
+                visualTransformation = VisualTransformation { source ->
+                    val transformed = if (ext in CODE_EXT) {
+                        Highlighter.highlightDocument(source.text, syntaxColors)
+                    } else {
+                        AnnotatedString(source.text)
+                    }
+                    TransformedText(transformed, OffsetMapping.Identity)
+                },
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 400.dp).padding(12.dp),
             )
