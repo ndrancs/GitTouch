@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -238,6 +239,10 @@ fun FileScreen(nav: NavController, owner: String, name: String, ref: String, pat
     var showCommit by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var showDiscard by remember { mutableStateOf(false) }
+    var showFindReplace by remember { mutableStateOf(false) }
+    var findText by remember { mutableStateOf("") }
+    var replacementText by remember { mutableStateOf("") }
+    var findReplaceMessage by remember { mutableStateOf<String?>(null) }
 
     val data = vm.data
     val fileName = if (isNew) "New file" else path.substringAfterLast('/')
@@ -268,6 +273,12 @@ fun FileScreen(nav: NavController, owner: String, name: String, ref: String, pat
                 },
                 actions = {
                     if (vm.editing) {
+                        TextButton(
+                            onClick = {
+                                findReplaceMessage = null
+                                showFindReplace = true
+                            },
+                        ) { Text("Find & replace") }
                         IconButton(
                             onClick = { deleting = false; showCommit = true },
                             enabled = vm.dirty && (!isNew || vm.newName.isNotBlank()) && !vm.saving,
@@ -322,7 +333,20 @@ fun FileScreen(nav: NavController, owner: String, name: String, ref: String, pat
             when {
                 vm.loading -> CenterLoading()
                 err != null -> ErrorBox(err) { vm.load() }
-                vm.editing -> Editor(vm)
+                vm.editing -> Editor(
+                    vm = vm,
+                    showFindReplace = showFindReplace,
+                    onDismissFindReplace = { showFindReplace = false },
+                    findText = findText,
+                    onFindTextChange = {
+                        findText = it
+                        findReplaceMessage = null
+                    },
+                    replacementText = replacementText,
+                    onReplacementTextChange = { replacementText = it },
+                    findReplaceMessage = findReplaceMessage,
+                    onFindReplaceMessageChange = { findReplaceMessage = it },
+                )
                 data == null -> Unit
                 data.image != null -> {
                     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), contentAlignment = Alignment.TopCenter) {
@@ -447,7 +471,17 @@ private fun CodeView(text: String, ext: String) {
 }
 
 @Composable
-private fun Editor(vm: FileVM) {
+private fun Editor(
+    vm: FileVM,
+    showFindReplace: Boolean,
+    onDismissFindReplace: () -> Unit,
+    findText: String,
+    onFindTextChange: (String) -> Unit,
+    replacementText: String,
+    onReplacementTextChange: (String) -> Unit,
+    findReplaceMessage: String?,
+    onFindReplaceMessageChange: (String?) -> Unit,
+) {
     val ext = extOf(vm.data?.name ?: vm.newName)
     val syntaxColors = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
         SyntaxColors.Dark
@@ -521,6 +555,108 @@ private fun Editor(vm: FileVM) {
                     }
                 }
             }
+        }
+
+        if (showFindReplace) {
+            AlertDialog(
+                onDismissRequest = onDismissFindReplace,
+                title = { Text("Find and replace") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = findText,
+                            onValueChange = onFindTextChange,
+                            label = { Text("Find") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedTextField(
+                            value = replacementText,
+                            onValueChange = onReplacementTextChange,
+                            label = { Text("Replace with") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        findReplaceMessage?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                },
+                confirmButton = {
+                    Column(horizontalAlignment = Alignment.End) {
+                        Row {
+                            TextButton(
+                                onClick = onDismissFindReplace,
+                            ) { Text("Done") }
+                            TextButton(
+                                enabled = findText.isNotEmpty(),
+                                onClick = {
+                                    val query = findText
+                                    val current = vm.text
+                                    val from = current.selection.end.coerceIn(0, current.text.length)
+                                    val index = current.text.indexOf(query, from).let {
+                                        if (it >= 0) it else current.text.indexOf(query)
+                                    }
+                                    if (index >= 0) {
+                                        vm.text = current.copy(selection = TextRange(index, index + query.length))
+                                        onFindReplaceMessageChange(null)
+                                    } else {
+                                        onFindReplaceMessageChange("No matches found")
+                                    }
+                                },
+                            ) { Text("Find next") }
+                        }
+                        Row {
+                            TextButton(
+                                enabled = findText.isNotEmpty(),
+                                onClick = {
+                                    val query = findText
+                                    val current = vm.text
+                                    val selection = current.selection
+                                    val selectedMatch = selection.min < selection.max &&
+                                        current.text.substring(selection.min, selection.max) == query
+                                    val from = if (selectedMatch) selection.min else selection.end
+                                    val index = if (selectedMatch) from else current.text.indexOf(query, from)
+                                        .let { if (it >= 0) it else current.text.indexOf(query) }
+                                    if (index >= 0) {
+                                        val updated = current.text.replaceRange(
+                                            index,
+                                            index + query.length,
+                                            replacementText,
+                                        )
+                                        val cursor = index + replacementText.length
+                                        vm.text = TextFieldValue(updated, TextRange(cursor))
+                                        onFindReplaceMessageChange("Replaced one match")
+                                    } else {
+                                        onFindReplaceMessageChange("No matches found")
+                                    }
+                                },
+                            ) { Text("Replace") }
+                            TextButton(
+                                enabled = findText.isNotEmpty(),
+                                onClick = {
+                                    val query = findText
+                                    val content = vm.text.text
+                                    var count = 0
+                                    var index = content.indexOf(query)
+                                    while (index >= 0) {
+                                        count++
+                                        index = content.indexOf(query, index + query.length)
+                                    }
+                                    if (count > 0) {
+                                        val updated = content.replace(query, replacementText)
+                                        vm.text = TextFieldValue(updated, TextRange(updated.length))
+                                        onFindReplaceMessageChange("Replaced $count ${if (count == 1) "match" else "matches"}")
+                                    } else {
+                                        onFindReplaceMessageChange("No matches found")
+                                    }
+                                },
+                            ) { Text("Replace all") }
+                        }
+                    }
+                },
+                dismissButton = {},
+            )
         }
     }
 }
