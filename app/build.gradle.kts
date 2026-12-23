@@ -13,13 +13,11 @@ android {
     namespace = "git.touch"
     compileSdk = 36
 
-    signingConfigs {
-        debug {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
+    signingConfigs.getByName("debug").apply {
+        storeFile = file("debug.keystore")
+        storePassword = "android"
+        keyAlias = "androiddebugkey"
+        keyPassword = "android"
     }
 
     defaultConfig {
@@ -32,12 +30,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "GITHUB_OAUTH_CLIENT_ID", "\"$githubOAuthClientId\"")
-    }
-
-    buildTypes {
-        debug {
-            signingConfig = signingConfigs.debug
-        }
     }
 
     buildFeatures {
