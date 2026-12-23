@@ -67,8 +67,8 @@ GitTouch aims to cover what github.com does, in a compact Material 3 interface w
 - Navigation drawer, animated transitions, pull-to-refresh, paginated lists
 
 ### Privacy and security
-- The Personal Access Token is stored encrypted with Android Keystore (AES-GCM)
-- Network traffic goes only to `api.github.com`
+- OAuth and Personal Access Tokens are stored encrypted with Android Keystore (AES-GCM)
+- GitHub API requests go to `api.github.com`; device authorization uses `github.com`
 - No analytics, no trackers, no ads, no own backend
 - Open source
 
@@ -92,13 +92,17 @@ Unsigned APKs cannot be installed by Android. If a release APK is published unsi
 
 ## Sign in
 
-GitTouch authenticates with a GitHub Personal Access Token.
+GitTouch supports GitHub OAuth Device Flow and Personal Access Tokens. OAuth is the recommended option for the APK because users authorize GitTouch directly without creating or pasting a PAT.
 
-1. Tap **Create token on GitHub** in the app, or open [github.com/settings/tokens/new](https://github.com/settings/tokens/new).
-2. Select scopes: `repo`, `user`, `gist`, `notifications`, `workflow`, `delete_repo`, `read:org`.
-3. Paste the token into GitTouch and tap **Sign in**.
+To enable OAuth for your build:
 
-The token can be revoked at any time in your GitHub settings.
+1. Register an OAuth App in GitHub **Settings → Developer settings → OAuth Apps**, then enable **Device Flow** in that app's settings.
+2. Set its Client ID as `githubOAuthClientId` in your user-level `~/.gradle/gradle.properties`, or as the `GITHUB_OAUTH_CLIENT_ID` environment variable when building. The Client ID is public; do not put an OAuth client secret in the APK.
+3. Build and install the app. Tap **Continue with GitHub**, enter the displayed code on GitHub, and approve access.
+
+Device Flow requests the scopes `repo`, `user`, `gist`, `notifications`, `workflow`, `delete_repo`, and `read:org` to support the app's account features. For builds from GitHub Actions, set the repository variable `GITHUB_OAUTH_CLIENT_ID`; builds without it keep OAuth sign-in disabled.
+
+PAT sign-in remains available as a fallback. Create a token from GitTouch or at [github.com/settings/tokens/new](https://github.com/settings/tokens/new), grant only the permissions you need, and paste it into the app. Revoke tokens at any time in GitHub settings.
 
 ## Build from source
 
@@ -107,7 +111,7 @@ GitHub Actions builds a debug APK for each push and pull request. Download the `
 ```bash
 git clone https://github.com/CanavarIT/GitTouch.git
 cd GitTouch
-./gradlew assembleDebug
+./gradlew -PgithubOAuthClientId=YOUR_OAUTH_APP_CLIENT_ID assembleDebug
 # output: app/build/outputs/apk/debug/app-debug.apk
 ```
 
@@ -140,7 +144,6 @@ app/src/main/kotlin/git/touch
 ## Roadmap
 
 - [ ] Open github.com links directly in GitTouch
-- [ ] OAuth sign-in (Device Flow)
 - [ ] Create pull requests and inline review comments
 - [ ] Followers and following lists
 - [ ] Offline cache for recent repositories

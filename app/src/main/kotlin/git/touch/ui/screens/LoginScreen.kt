@@ -1,6 +1,5 @@
 package git.touch.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +20,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +28,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,12 +45,19 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import git.touch.BuildConfig
 import git.touch.R
 import git.touch.data.Api
+import git.touch.data.DeviceAuthorization
+import git.touch.data.GitHubOAuth
+import git.touch.data.OAuthException
 import git.touch.data.Session
 import git.touch.data.errMsg
 import git.touch.ui.Routes
+import git.touch.util.copyText
 import git.touch.util.openUrl
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 private const val NEW_TOKEN_URL =
@@ -62,12 +70,17 @@ fun LoginScreen(nav: NavController) {
     var token by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var oauthBusy by remember { mutableStateOf(false) }
+    var tokenError by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var authorization by remember { mutableStateOf<DeviceAuthorization?>(null) }
+    var oauthJob by remember { mutableStateOf<Job?>(null) }
 
     fun doLogin() {
         val t = token.trim()
         if (t.isEmpty() || busy) return
         busy = true
+        tokenError = false
         error = null
         scope.launch {
             try {
@@ -75,10 +88,50 @@ fun LoginScreen(nav: NavController) {
                 Session.login(t, user)
                 nav.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } }
             } catch (e: Exception) {
+                tokenError = true
                 error = if (e is git.touch.data.ApiException && e.code == 401) "Invalid token" else errMsg(e)
             }
             busy = false
         }
+    }
+
+    fun doOAuthLogin() {
+        if (busy || BuildConfig.GITHUB_OAUTH_CLIENT_ID.isBlank()) return
+        busy = true
+        oauthBusy = true
+        tokenError = false
+        error = null
+        authorization = null
+        oauthJob = scope.launch {
+            try {
+                val clientId = BuildConfig.GITHUB_OAUTH_CLIENT_ID
+                val deviceAuthorization = GitHubOAuth.requestDeviceAuthorization(clientId)
+                authorization = deviceAuthorization
+                ctx.openUrl(deviceAuthorization.verificationUri)
+
+                val accessToken = GitHubOAuth.awaitAccessToken(clientId, deviceAuthorization)
+                val user = Api.validate(accessToken)
+                Session.login(accessToken, user)
+                nav.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                error = if (e is OAuthException) e.message else errMsg(e)
+                authorization = null
+            } finally {
+                busy = false
+                oauthBusy = false
+                oauthJob = null
+            }
+        }
+    }
+
+    fun cancelOAuthLogin() {
+        oauthJob?.cancel()
+        oauthJob = null
+        authorization = null
+        busy = false
+        oauthBusy = false
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -107,9 +160,66 @@ fun LoginScreen(nav: NavController) {
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(32.dp))
+            Button(
+                onClick = { doOAuthLogin() },
+                enabled = !busy && BuildConfig.GITHUB_OAUTH_CLIENT_ID.isNotBlank(),
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) {
+                if (oauthBusy && authorization == null) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    Text("Continue with GitHub")
+                }
+            }
+            if (BuildConfig.GITHUB_OAUTH_CLIENT_ID.isBlank()) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "GitHub sign-in is not configured for this build.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            authorization?.let { device ->
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    "Enter this code on GitHub",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(device.userCode, style = MaterialTheme.typography.headlineMedium)
+                OutlinedButton(
+                    onClick = { ctx.openUrl(device.verificationUri) },
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                ) { Text("Open GitHub") }
+                TextButton(onClick = { ctx.copyText("GitHub sign-in code", device.userCode) }) {
+                    Text("Copy code")
+                }
+                if (busy) {
+                    Text(
+                        "Waiting for authorization…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(onClick = { cancelOAuthLogin() }) { Text("Cancel") }
+                }
+            }
+            error?.let {
+                Spacer(Modifier.height(8.dp))
+                Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+            }
+            Spacer(Modifier.height(16.dp))
+            HorizontalDivider()
+            Spacer(Modifier.height(16.dp))
+            Text("Or sign in with a Personal Access Token", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = token,
-                onValueChange = { token = it },
+                onValueChange = {
+                    token = it
+                    tokenError = false
+                },
                 label = { Text("Personal Access Token") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -120,8 +230,7 @@ fun LoginScreen(nav: NavController) {
                         Icon(if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility, null)
                     }
                 },
-                isError = error != null,
-                supportingText = { if (error != null) Text(error ?: "") },
+                isError = tokenError,
             )
             Spacer(Modifier.height(16.dp))
             Button(
@@ -129,20 +238,20 @@ fun LoginScreen(nav: NavController) {
                 enabled = token.isNotBlank() && !busy,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) {
-                AnimatedVisibility(busy) {
+                if (busy && !oauthBusy) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    Text("Sign in with token")
                 }
-                if (!busy) Text("Sign in")
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(
                 onClick = { ctx.openUrl(NEW_TOKEN_URL) },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) { Text("Create a token on GitHub") }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(12.dp))
             Text(
-                "Your token is stored encrypted on this device (Android Keystore). " +
-                    "For full access, select these scopes: repo, user, gist, notifications, workflow, delete_repo.",
+                "Credentials are stored encrypted on this device (Android Keystore).",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

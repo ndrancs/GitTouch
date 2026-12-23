@@ -5,6 +5,10 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+val githubOAuthClientId = providers.gradleProperty("githubOAuthClientId")
+    .orElse(providers.environmentVariable("GITHUB_OAUTH_CLIENT_ID"))
+    .getOrElse("")
+
 android {
     namespace = "git.touch"
     compileSdk = 36
@@ -17,10 +21,13 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "GITHUB_OAUTH_CLIENT_ID", "\"$githubOAuthClientId\"")
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
