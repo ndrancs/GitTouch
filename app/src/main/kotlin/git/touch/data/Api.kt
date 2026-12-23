@@ -174,6 +174,12 @@ object Api {
     suspend fun fork(o: String, r: String): Repo =
         json.decodeFromString<Repo>(call("POST", "/repos/$o/$r/forks", buildJsonObject { }))
 
+    suspend fun syncFork(o: String, r: String, branch: String) {
+        call("POST", "/repos/$o/$r/merge-upstream", buildJsonObject {
+            put("branch", branch)
+        })
+    }
+
     suspend fun deleteRepo(o: String, r: String) {
         call("DELETE", "/repos/$o/$r")
     }

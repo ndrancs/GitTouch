@@ -135,6 +135,7 @@ import git.touch.util.onColor
 import git.touch.util.openUrl
 import git.touch.util.shareText
 import git.touch.util.timeAgo
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -589,6 +590,7 @@ private fun RepoHeader(vm: RepoVM, msg: (String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var forking by remember { mutableStateOf(false) }
+    var syncing by remember { mutableStateOf(false) }
 
     if (repo == null) {
         CenterLoading(Modifier.fillMaxWidth().height(120.dp))
@@ -670,6 +672,31 @@ private fun RepoHeader(vm: RepoVM, msg: (String) -> Unit) {
                 Icon(Icons.Default.CallSplit, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("Fork")
+            }
+            if (repo.fork && repo.parent != null) {
+                FilledTonalButton(
+                    enabled = !syncing,
+                    onClick = {
+                        syncing = true
+                        scope.launch {
+                            try {
+                                Api.syncFork(vm.owner, vm.name, repo.parent.default_branch)
+                                vm.refreshAll()
+                                msg("Fork sync completed")
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                msg(errMsg(e))
+                            } finally {
+                                syncing = false
+                            }
+                        }
+                    },
+                ) {
+                    Icon(Icons.Default.Sync, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (syncing) "Syncing…" else "Sync fork")
+                }
             }
             Button(
                 onClick = {

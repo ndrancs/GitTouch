@@ -71,6 +71,7 @@ data class RepoParent(
     val full_name: String = "",
     val owner: User = User(),
     val html_url: String = "",
+    val default_branch: String = "main",
 )
 
 @Serializable
