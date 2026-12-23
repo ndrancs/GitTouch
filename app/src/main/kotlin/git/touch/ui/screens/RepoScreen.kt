@@ -586,6 +586,7 @@ private fun PathBar(vm: RepoVM) {
 @Composable
 private fun RepoHeader(vm: RepoVM, msg: (String) -> Unit) {
     val repo = vm.repo.value
+    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var forking by remember { mutableStateOf(false) }
 
@@ -608,6 +609,17 @@ private fun RepoHeader(vm: RepoVM, msg: (String) -> Unit) {
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                repo.parent?.let { parent ->
+                    val parentName = parent.full_name.ifBlank { "${parent.owner.login}/${parent.name}" }
+                    Text(
+                        "Forked from $parentName",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable {
+                            ctx.openUrl(parent.html_url.ifBlank { "https://github.com/$parentName" })
+                        },
+                    )
+                }
             }
         }
         if (!repo.description.isNullOrBlank()) {

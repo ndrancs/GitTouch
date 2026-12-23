@@ -45,6 +45,7 @@ data class Repo(
     val owner: User = User(),
     val description: String? = null,
     val fork: Boolean = false,
+    val parent: RepoParent? = null,
     val html_url: String = "",
     val language: String? = null,
     val stargazers_count: Int = 0,
@@ -62,6 +63,14 @@ data class Repo(
     val permissions: Permissions? = null,
     val homepage: String? = null,
     val visibility: String? = null,
+)
+
+@Serializable
+data class RepoParent(
+    val name: String = "",
+    val full_name: String = "",
+    val owner: User = User(),
+    val html_url: String = "",
 )
 
 @Serializable
