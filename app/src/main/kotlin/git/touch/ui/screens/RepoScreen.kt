@@ -127,6 +127,7 @@ import git.touch.ui.theme.Gh
 import git.touch.util.Bus
 import git.touch.util.copyText
 import git.touch.util.fmtCount
+import git.touch.util.fmtDate
 import git.touch.util.fmtSize
 import git.touch.util.labelColor
 import git.touch.util.onColor
@@ -857,6 +858,8 @@ private fun ReleasesTab(vm: RepoVM) {
         key = { it.id },
     ) { rel: Release ->
         var showBody by remember { mutableStateOf(false) }
+        val releaseDate = rel.published_at ?: rel.created_at
+        val dateAndTime = fmtDate(releaseDate)
         Card(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -868,7 +871,8 @@ private fun ReleasesTab(vm: RepoVM) {
                     Column(Modifier.weight(1f)) {
                         Text(rel.name?.ifBlank { null } ?: rel.tag_name, style = MaterialTheme.typography.titleMedium)
                         Text(
-                            rel.tag_name + " · " + timeAgo(rel.published_at ?: rel.created_at) +
+                            rel.tag_name + " · " + timeAgo(releaseDate) +
+                                (dateAndTime.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "") +
                                 (if (rel.prerelease) " · pre-release" else "") + (if (rel.draft) " · draft" else ""),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -888,33 +892,82 @@ private fun ReleasesTab(vm: RepoVM) {
                 }
                 Spacer(Modifier.height(8.dp))
                 rel.assets.forEach { a ->
-                    ListItem(
-                        headlineContent = { Text(a.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text("${fmtSize(a.size)} · ${a.download_count} downloads") },
-                        trailingContent = { Icon(Icons.Default.Download, null) },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable {
-                            Downloader.download(Api.assetUrl(vm.owner, vm.name, a.id), a.name, "application/octet-stream")
-                        },
+                    ReleaseFileItem(
+                        title = a.name,
+                        subtitle = "${fmtSize(a.size)} · ${a.download_count} downloads",
+                        url = Api.assetUrl(vm.owner, vm.name, a.id),
+                        fileName = a.name,
+                        accept = "application/octet-stream",
                     )
                 }
-                ListItem(
-                    headlineContent = { Text("Source code (zip)") },
-                    trailingContent = { Icon(Icons.Default.Download, null) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable {
-                        Downloader.download(Api.zipballUrl(vm.owner, vm.name, rel.tag_name), "${vm.name}-${rel.tag_name}.zip")
-                    },
+                ReleaseFileItem(
+                    title = "Source code (zip)",
+                    url = Api.zipballUrl(vm.owner, vm.name, rel.tag_name),
+                    fileName = "${vm.name}-${rel.tag_name}.zip",
+                    accept = "application/zip",
                 )
-                ListItem(
-                    headlineContent = { Text("Source code (tar.gz)") },
-                    trailingContent = { Icon(Icons.Default.Download, null) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable {
-                        Downloader.download(Api.tarballUrl(vm.owner, vm.name, rel.tag_name), "${vm.name}-${rel.tag_name}.tar.gz")
-                    },
+                ReleaseFileItem(
+                    title = "Source code (tar.gz)",
+                    url = Api.tarballUrl(vm.owner, vm.name, rel.tag_name),
+                    fileName = "${vm.name}-${rel.tag_name}.tar.gz",
+                    accept = "application/gzip",
                 )
             }
         }
     }
+}
+
+@Composable
+private fun ReleaseFileItem(
+    title: String,
+    url: String,
+    fileName: String,
+    subtitle: String? = null,
+    accept: String? = null,
+) {
+    val ctx = LocalContext.current
+    var menu by remember { mutableStateOf(false) }
+    ListItem(
+        headlineContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supportingContent = subtitle?.let { { Text(it) } },
+        trailingContent = {
+            Box {
+                IconButton(onClick = { menu = true }) {
+                    Icon(Icons.Default.MoreVert, "File options")
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Download") },
+                        onClick = {
+                            menu = false
+                            Downloader.download(url, fileName, accept)
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Copy link") },
+                        onClick = {
+                            menu = false
+                            ctx.copyText(title, url)
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Share link") },
+                        onClick = {
+                            menu = false
+                            ctx.shareText(url)
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Open link") },
+                        onClick = {
+                            menu = false
+                            ctx.openUrl(url)
+                        },
+                    )
+                }
+            }
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickable { menu = true },
+    )
 }
