@@ -128,6 +128,7 @@ import git.touch.util.Bus
 import git.touch.util.copyText
 import git.touch.util.fmtCount
 import git.touch.util.fmtDate
+import git.touch.util.fmtDateEnglish
 import git.touch.util.fmtSize
 import git.touch.util.labelColor
 import git.touch.util.onColor
@@ -892,7 +893,7 @@ private fun ReleasesTab(vm: RepoVM) {
                 }
                 Spacer(Modifier.height(8.dp))
                 rel.assets.forEach { a ->
-                    val assetDate = fmtDate(a.created_at)
+                    val assetDate = fmtDateEnglish(a.created_at)
                     ReleaseFileItem(
                         title = a.name,
                         subtitle = "${fmtSize(a.size)} · ${a.download_count} downloads" +
@@ -930,7 +931,14 @@ private fun ReleaseFileItem(
     val ctx = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     ListItem(
-        headlineContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        headlineContent = {
+            Text(
+                title,
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                maxLines = 1,
+                softWrap = false,
+            )
+        },
         supportingContent = subtitle?.let { { Text(it) } },
         trailingContent = {
             Box {

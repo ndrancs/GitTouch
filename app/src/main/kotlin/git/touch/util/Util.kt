@@ -64,6 +64,11 @@ fun fmtDate(s: String?): String {
     return SimpleDateFormat("d MMM yyyy, HH:mm", Locale("ru")).format(Date(t))
 }
 
+fun fmtDateEnglish(s: String?): String {
+    val t = parseIso(s) ?: return ""
+    return SimpleDateFormat("d MMM yyyy, HH:mm", Locale.US).format(Date(t))
+}
+
 // ---- Числа ----
 fun fmtCount(n: Int): String = when {
     n >= 1_000_000 -> String.format(Locale.US, "%.1fM", n / 1_000_000.0)
