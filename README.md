@@ -100,7 +100,7 @@ To enable OAuth for your build:
 2. Set its Client ID as `githubOAuthClientId` in your user-level `~/.gradle/gradle.properties`, or as the `GITHUB_OAUTH_CLIENT_ID` environment variable when building. The Client ID is public; do not put an OAuth client secret in the APK.
 3. Build and install the app. Tap **Continue with GitHub**, enter the displayed code on GitHub, and approve access.
 
-Device Flow requests the scopes `repo`, `user`, `gist`, `notifications`, `workflow`, `delete_repo`, and `read:org` to support the app's account features. For builds from GitHub Actions, set the repository variable `GITHUB_OAUTH_CLIENT_ID`; builds without it keep OAuth sign-in disabled.
+Device Flow requests the scopes `repo`, `user`, `gist`, `notifications`, `workflow`, `delete_repo`, and `read:org` to support the app's account features. For builds from GitHub Actions, set the repository variable `GITHUB_OAUTH_CLIENT_ID`; the workflow also accepts `GH_OAUTH_CLIENT_ID`. Builds without either variable keep OAuth sign-in disabled.
 
 PAT sign-in remains available as a fallback. Create a token from GitTouch or at [github.com/settings/tokens/new](https://github.com/settings/tokens/new), grant only the permissions you need, and paste it into the app. Revoke tokens at any time in GitHub settings.
 

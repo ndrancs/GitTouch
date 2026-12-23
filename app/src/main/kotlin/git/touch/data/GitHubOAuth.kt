@@ -10,6 +10,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import okhttp3.FormBody
 import okhttp3.Request
+import java.io.IOException
 
 class OAuthException(message: String) : Exception(message)
 
@@ -73,12 +74,17 @@ object GitHubOAuth {
             delay(intervalSeconds * 1_000L)
             if (SystemClock.elapsedRealtime() >= authorization.expiresAtElapsedRealtime) break
 
-            val response = postForm(
-                ACCESS_TOKEN_URL,
-                "client_id" to clientId,
-                "device_code" to authorization.deviceCode,
-                "grant_type" to GRANT_TYPE,
-            )
+            val response = try {
+                postForm(
+                    ACCESS_TOKEN_URL,
+                    "client_id" to clientId,
+                    "device_code" to authorization.deviceCode,
+                    "grant_type" to GRANT_TYPE,
+                )
+            } catch (_: IOException) {
+                intervalSeconds = (intervalSeconds + 5).coerceAtMost(30)
+                continue
+            }
             response.accessToken?.let { return it }
 
             when (response.error) {

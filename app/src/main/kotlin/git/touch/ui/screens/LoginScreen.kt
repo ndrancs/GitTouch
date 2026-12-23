@@ -59,6 +59,7 @@ import git.touch.util.openUrl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 private const val NEW_TOKEN_URL =
     "https://github.com/settings/tokens/new?scopes=repo,user,gist,notifications,workflow,delete_repo,read:org&description=GitTouch"
@@ -74,6 +75,7 @@ fun LoginScreen(nav: NavController) {
     var tokenError by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var authorization by remember { mutableStateOf<DeviceAuthorization?>(null) }
+    var pendingOAuthToken by remember { mutableStateOf<String?>(null) }
     var oauthJob by remember { mutableStateOf<Job?>(null) }
 
     fun doLogin() {
@@ -95,29 +97,51 @@ fun LoginScreen(nav: NavController) {
         }
     }
 
-    fun doOAuthLogin() {
+    fun startOAuthFlow(existingAuthorization: DeviceAuthorization? = null) {
         if (busy || BuildConfig.GITHUB_OAUTH_CLIENT_ID.isBlank()) return
         busy = true
         oauthBusy = true
         tokenError = false
         error = null
-        authorization = null
+        if (existingAuthorization == null) {
+            authorization = null
+            pendingOAuthToken = null
+        }
         oauthJob = scope.launch {
             try {
                 val clientId = BuildConfig.GITHUB_OAUTH_CLIENT_ID
-                val deviceAuthorization = GitHubOAuth.requestDeviceAuthorization(clientId)
-                authorization = deviceAuthorization
-                ctx.openUrl(deviceAuthorization.verificationUri)
+                val deviceAuthorization = existingAuthorization
+                    ?: GitHubOAuth.requestDeviceAuthorization(clientId).also {
+                        authorization = it
+                        ctx.openUrl(it.verificationUri)
+                    }
 
-                val accessToken = GitHubOAuth.awaitAccessToken(clientId, deviceAuthorization)
+                val accessToken = pendingOAuthToken
+                    ?: GitHubOAuth.awaitAccessToken(clientId, deviceAuthorization).also {
+                        pendingOAuthToken = it
+                    }
                 val user = Api.validate(accessToken)
                 Session.login(accessToken, user)
+                pendingOAuthToken = null
                 nav.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } }
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: IOException) {
+                error = "Connection problem. Check your internet connection, then retry with the same code."
+            } catch (e: OAuthException) {
+                error = e.message
+                if (e.message?.contains("expired", ignoreCase = true) == true ||
+                    e.message?.contains("denied", ignoreCase = true) == true
+                ) {
+                    authorization = null
+                    pendingOAuthToken = null
+                }
             } catch (e: Exception) {
-                error = if (e is OAuthException) e.message else errMsg(e)
-                authorization = null
+                error = errMsg(e)
+                if (e is git.touch.data.ApiException && e.code == 401) {
+                    authorization = null
+                    pendingOAuthToken = null
+                }
             } finally {
                 busy = false
                 oauthBusy = false
@@ -126,10 +150,13 @@ fun LoginScreen(nav: NavController) {
         }
     }
 
+    fun doOAuthLogin() = startOAuthFlow()
+
     fun cancelOAuthLogin() {
         oauthJob?.cancel()
         oauthJob = null
         authorization = null
+        pendingOAuthToken = null
         busy = false
         oauthBusy = false
     }
@@ -203,6 +230,11 @@ fun LoginScreen(nav: NavController) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     TextButton(onClick = { cancelOAuthLogin() }) { Text("Cancel") }
+                } else {
+                    OutlinedButton(
+                        onClick = { startOAuthFlow(device) },
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                    ) { Text("Retry with this code") }
                 }
             }
             error?.let {
