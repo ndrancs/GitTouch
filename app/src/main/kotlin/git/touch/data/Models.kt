@@ -195,6 +195,7 @@ data class Asset(
     val size: Long = 0,
     val download_count: Int = 0,
     val content_type: String? = null,
+    val created_at: String? = null,
 )
 
 @Serializable

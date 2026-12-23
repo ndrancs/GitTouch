@@ -892,9 +892,11 @@ private fun ReleasesTab(vm: RepoVM) {
                 }
                 Spacer(Modifier.height(8.dp))
                 rel.assets.forEach { a ->
+                    val assetDate = fmtDate(a.created_at)
                     ReleaseFileItem(
                         title = a.name,
-                        subtitle = "${fmtSize(a.size)} · ${a.download_count} downloads",
+                        subtitle = "${fmtSize(a.size)} · ${a.download_count} downloads" +
+                            (assetDate.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""),
                         url = Api.assetUrl(vm.owner, vm.name, a.id),
                         fileName = a.name,
                         accept = "application/octet-stream",
