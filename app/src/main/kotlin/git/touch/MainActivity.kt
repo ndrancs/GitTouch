@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import git.touch.data.Downloader
 import git.touch.ui.GitTouchRoot
 import git.touch.ui.theme.GitTouchTheme
 
@@ -17,6 +18,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        Downloader.resumePending(this)
 
         // Уведомления о загрузках (Android 13+) и запись в «Загрузки» (Android 9 и ниже).
         val wanted = ArrayList<String>()
